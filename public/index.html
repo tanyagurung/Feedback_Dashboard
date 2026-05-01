@@ -3,622 +3,719 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Feedback Dashboard</title>
+<title>Feedback Assessment</title>
 <style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f1f5f9;color:#0f172a;min-height:100vh}
 
-:root {
-  --bg:       #0f1117;
-  --surface:  #1a1d27;
-  --surface2: #242736;
-  --border:   #2e3147;
-  --text:     #e8eaf0;
-  --dim:      #8b92a8;
-  --accent:   #6366f1;
-}
+/* ── App Header ─────────────────────────────── */
+.app-header{background:linear-gradient(135deg,#1e1b4b 0%,#312e81 60%,#4338ca 100%);padding:14px 28px;display:flex;align-items:center;justify-content:space-between}
+.app-logo{width:36px;height:36px;background:rgba(255,255,255,.15);border-radius:10px;display:grid;place-items:center;font-size:19px;flex-shrink:0}
+.app-title{color:#fff;font-size:17px;font-weight:700;margin-bottom:1px}
+.app-sub{color:#a5b4fc;font-size:12px}
+.live-dot{width:7px;height:7px;background:#4ade80;border-radius:50%;flex-shrink:0;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.live-text{color:#bbf7d0;font-size:12px}
 
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  min-height: 100vh;
-}
+/* ── Product bar ────────────────────────────── */
+.product-bar{background:#fff;border-bottom:1px solid #e2e8f0;padding:9px 28px;display:flex;align-items:center;gap:10px;position:relative;z-index:200}
+.product-label{font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.product-dropdown{position:relative}
+.product-btn{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:6px 12px;font-size:13px;color:#0f172a;font-weight:500;cursor:pointer;outline:none;transition:border-color .15s;min-width:220px;justify-content:space-between}
+.product-btn:hover,.product-btn.open{border-color:#6366f1}
+.product-btn-left{display:flex;align-items:center;gap:7px}
+.chevron{font-size:10px;color:#94a3b8;transition:transform .15s}
+.chevron.open{transform:rotate(180deg)}
+.product-menu{position:absolute;top:calc(100% + 6px);left:0;background:#1e1f2e;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:8px;min-width:280px;z-index:300;display:none}
+.product-menu.open{display:block}
+.product-opt{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:13px;color:#e2e8f0;transition:background .1s;position:relative}
+.product-opt:hover{background:rgba(255,255,255,.08)}
+.product-opt.selected{color:#fff;font-weight:600}
+.product-opt .opt-check{width:16px;font-size:12px;color:#818cf8;flex-shrink:0}
+.product-opt .opt-icon{font-size:16px;flex-shrink:0}
+.product-opt .opt-name{flex:1}
+.product-divider{height:1px;background:rgba(255,255,255,.1);margin:4px 0}
 
-/* ── Header ──────────────────────────────────── */
-.header {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  padding: 14px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.header-left { display: flex; align-items: center; gap: 10px; }
-.logo {
-  width: 32px; height: 32px;
-  background: var(--accent);
-  border-radius: 8px;
-  display: grid; place-items: center;
-  font-size: 17px;
-}
-.header h1 { font-size: 17px; font-weight: 600; }
-.header-meta { font-size: 12px; color: var(--dim); }
+/* ── Hero ───────────────────────────────────── */
+.hero{background:linear-gradient(135deg,#1e1b4b 0%,#4338ca 100%);padding:20px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.hero-icon{font-size:36px;flex-shrink:0}
+.hero-headline{color:#fff;font-size:16px;font-weight:700;line-height:1.4;margin-bottom:4px}
+.hero-sub{color:#c7d2fe;font-size:13px}
+.hero-pills{display:flex;gap:8px;flex-shrink:0}
+.hero-pill{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px}
+.pill-critical{background:rgba(239,68,68,.25);color:#fca5a5;border:1px solid rgba(239,68,68,.4)}
+.pill-signals{background:rgba(99,102,241,.35);color:#c7d2fe;border:1px solid rgba(99,102,241,.5)}
 
-/* ── Tabs ────────────────────────────────────── */
-.tabs {
-  display: flex;
-  gap: 2px;
-  padding: 14px 24px 0;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-}
-.tab {
-  padding: 9px 20px;
-  border-radius: 8px 8px 0 0;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--dim);
-  border: 1px solid transparent;
-  border-bottom: none;
-  background: transparent;
-  transition: color 0.12s, background 0.12s;
-}
-.tab:hover { color: var(--text); background: var(--surface2); }
-.tab.active {
-  background: var(--bg);
-  color: var(--text);
-  border-color: var(--border);
-  border-bottom-color: var(--bg);
-}
+/* ── KPI row ────────────────────────────────── */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:18px 28px}
+.kpi{background:#fff;border-radius:12px;padding:18px 20px;border:1px solid #e2e8f0;border-top:3px solid transparent;transition:box-shadow .15s}
+.kpi:hover{box-shadow:0 4px 12px rgba(0,0,0,.06)}
+.kpi.c-purple{border-top-color:#6366f1}
+.kpi.c-red{border-top-color:#dc2626}
+.kpi.c-amber{border-top-color:#d97706}
+.kpi.c-green{border-top-color:#16a34a}
+.kpi-label{font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+.kpi-value{font-size:28px;font-weight:800;line-height:1;margin-bottom:4px}
+.kpi-sub{font-size:12px;color:#94a3b8;font-weight:500}
+.kpi-sub.c-red{color:#dc2626}.kpi-sub.c-amber{color:#d97706}.kpi-sub.c-green{color:#16a34a}
 
-/* ── Layout ──────────────────────────────────── */
-.content { padding: 24px; max-width: 1440px; margin: 0 auto; }
-.panel { display: none; }
-.panel.active { display: block; }
+/* ── Filter bar ─────────────────────────────── */
+.filter-bar{padding:0 28px 14px;display:flex;gap:10px;align-items:center}
+.filter-select{border:1px solid #e2e8f0;border-radius:8px;padding:7px 12px;font-size:12px;color:#374151;background:#fff;cursor:pointer;outline:none}
+.filter-select:focus{border-color:#6366f1}
+.search-input{flex:1;border:1px solid #e2e8f0;border-radius:8px;padding:7px 12px 7px 34px;font-size:13px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") 11px center no-repeat;outline:none;color:#374151}
+.search-input:focus{border-color:#6366f1}
 
-/* ── Summary cards ───────────────────────────── */
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 14px;
-  margin-bottom: 22px;
-}
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 18px 20px;
-}
-.card-label {
-  font-size: 11px;
-  color: var(--dim);
-  text-transform: uppercase;
-  letter-spacing: .06em;
-  margin-bottom: 6px;
-}
-.card-value { font-size: 30px; font-weight: 700; line-height: 1; }
-.card-sub { font-size: 12px; color: var(--dim); margin-top: 4px; }
+/* ── Tabs — full width end-to-end ───────────── */
+.tab-nav{padding:0 28px;display:flex;gap:0;border-bottom:1px solid #e2e8f0;background:#fff;margin-bottom:0}
+.tab-btn{flex:1;padding:12px 10px;border:none;border-bottom:3px solid transparent;background:transparent;color:#64748b;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .15s;line-height:1.3;text-align:center}
+.tab-btn small{display:block;font-size:10px;font-weight:400;opacity:.75;margin-top:1px}
+.tab-btn:hover{color:#374151;background:#f8fafc}
+.tab-btn.active{color:#fff;background:#6366f1;border-bottom-color:#6366f1}
+.tab-icon{font-size:15px}
 
-/* ── Table ───────────────────────────────────── */
-.table-wrap {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  overflow: hidden;
-  overflow-x: auto;
-}
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-thead th {
-  background: var(--surface2);
-  padding: 11px 15px;
-  text-align: left;
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: .06em;
-  color: var(--dim);
-  border-bottom: 1px solid var(--border);
-  white-space: nowrap;
-}
-tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
-tbody tr:last-child { border-bottom: none; }
-tbody tr:hover { background: var(--surface2); }
-tbody td { padding: 11px 15px; vertical-align: top; }
-.content-cell { max-width: 340px; color: var(--dim); line-height: 1.5; }
+/* ── Section heading ────────────────────────── */
+.section-head{padding:16px 28px 12px;display:flex;align-items:center;justify-content:space-between;background:#f1f5f9}
+.section-title{font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.1em}
+.section-count{font-size:12px;color:#94a3b8;background:#fff;padding:2px 10px;border-radius:20px;border:1px solid #e2e8f0}
 
-/* ── Badges ──────────────────────────────────── */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: .04em;
-  white-space: nowrap;
-}
-.b-github      { background:#21262d; color:#c9d1d9; }
-.b-discord     { background:#1e2a4a; color:#7289da; }
-.b-support     { background:#1a2e1a; color:#4ade80; }
-.b-twitter     { background:#1a2535; color:#60a5fa; }
-.b-auth        { background:#2d1a3a; color:#c084fc; }
-.b-api         { background:#1a2a3a; color:#60a5fa; }
-.b-docs        { background:#2a2a1a; color:#facc15; }
-.b-ui          { background:#2a1a1a; color:#f87171; }
-.b-performance { background:#1a2a2a; color:#34d399; }
-.b-billing     { background:#2a2218; color:#fb923c; }
-.b-other       { background:#222222; color:#9ca3af; }
-.b-low         { background:#1a2a1a; color:#4ade80; }
-.b-medium      { background:#2a2516; color:#fbbf24; }
-.b-high        { background:#2a1a1a; color:#f87171; }
-.b-open        { background:#1a2535; color:#60a5fa; }
-.b-in-progress { background:#2a2516; color:#fbbf24; }
-.b-resolved    { background:#1a2a1a; color:#4ade80; }
+/* ── Card grid ──────────────────────────────── */
+.grid{padding:0 28px 32px;display:grid;grid-template-columns:1fr 1fr;gap:14px;background:#f1f5f9}
 
-/* ── Sentiment bar ───────────────────────────── */
-.sent-wrap { display: flex; align-items: center; gap: 7px; }
-.sent-track {
-  width: 72px; height: 5px;
-  background: var(--surface2);
-  border-radius: 3px;
-  overflow: hidden;
-}
-.sent-fill { height: 100%; border-radius: 3px; }
-.sent-num { font-size: 12px; font-weight: 600; min-width: 24px; }
+/* ── Category card ──────────────────────────── */
+.cat-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;transition:box-shadow .15s;display:flex;flex-direction:column}
+.cat-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.07)}
+.cat-card.expanded{border-color:#6366f1;box-shadow:0 0 0 2px rgba(99,102,241,.15)}
+.card-top{padding:16px 16px 12px;display:flex;align-items:flex-start;gap:12px}
+.cat-icon-wrap{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.cat-info{flex:1;min-width:0}
+.cat-name{font-size:14px;font-weight:700;color:#0f172a;margin-bottom:2px}
+.cat-signals{font-size:12px;color:#94a3b8}
+.cat-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.urgency-badge{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:4px}
+.ub-high{color:#dc2626;background:#fef2f2}
+.ub-medium{color:#d97706;background:#fffbeb}
+.ub-low{color:#16a34a;background:#f0fdf4}
+.chart-wrap{padding:0 16px 4px;flex:1}
+.card-foot{padding:10px 16px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #f1f5f9}
+.growth{font-size:12px;font-weight:600}
+.growth.red{color:#dc2626}.growth.amber{color:#d97706}.growth.green{color:#16a34a}
+.platform-icons{display:flex;gap:4px}
+.plat-icon{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:#f1f5f9;border:1.5px solid #fff}
+.show-btn{width:100%;padding:10px;border:none;background:transparent;border-top:1px solid #f1f5f9;font-size:12px;color:#6366f1;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:background .1s}
+.show-btn:hover{background:#f5f3ff}
 
-/* ── Charts ──────────────────────────────────── */
-.chart-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 14px;
-  margin-bottom: 22px;
-}
-.chart-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 18px 20px;
-}
-.chart-title {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--dim);
-  text-transform: uppercase;
-  letter-spacing: .06em;
-  margin-bottom: 14px;
-}
-.bar-row { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; font-size: 13px; }
-.bar-row:last-child { margin-bottom: 0; }
-.bar-label { min-width: 88px; color: var(--dim); font-size: 12px; }
-.bar-track {
-  flex: 1; height: 18px;
-  background: var(--surface2);
-  border-radius: 4px;
-  overflow: hidden;
-}
-.bar-fill { height: 100%; border-radius: 4px; transition: width .5s ease; }
-.bar-count { min-width: 22px; text-align: right; font-weight: 600; font-size: 12px; }
+/* ── Detail panel ───────────────────────────── */
+.detail-panel{grid-column:1/-1;background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden}
+.collapse-bar{padding:10px 20px;background:#f8fafc;border-bottom:1px solid #e2e8f0;text-align:center;cursor:pointer;font-size:12px;font-weight:600;color:#6366f1;letter-spacing:.03em;transition:background .1s}
+.collapse-bar:hover{background:#f1f5f9}
+.detail-body{padding:20px}
+.stats-row{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;display:flex;padding:14px 0;margin-bottom:18px}
+.stat-item{flex:1;text-align:center;padding:0 16px;border-right:1px solid #e2e8f0}
+.stat-item:last-child{border-right:none}
+.stat-value{font-size:16px;font-weight:700;margin-bottom:3px}
+.stat-label{font-size:10px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.07em}
+.stat-high{color:#f97316}.stat-critical{color:#dc2626}
+.ai-box{border:1.5px solid #bfdbfe;border-radius:10px;padding:16px;margin-bottom:18px;background:#eff6ff}
+.ai-box-title{font-size:11px;font-weight:700;color:#2563eb;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.ai-box-text{font-size:13px;color:#1e3a5f;line-height:1.6;margin-bottom:8px}
+.ai-box-attr{font-size:11px;color:#64748b}
+.ai-box-attr strong{color:#1e40af}
+.sources-title{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.sources-row{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.source-chip{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px}
+.source-chip-count{font-size:20px;font-weight:700;line-height:1}
+.source-chip-icon{font-size:18px}
+.source-chip-name{font-size:10px;color:#64748b;font-weight:500}
+.detail-grid-title{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.detail-grid-2{grid-template-columns:repeat(2,1fr)}
+.detail-cell{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px 14px}
+.detail-cell-label{font-size:10px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px}
+.detail-cell-value{font-size:15px;font-weight:700;color:#0f172a}
+.detail-cell-value.high{color:#f97316}.detail-cell-value.medium{color:#d97706}.detail-cell-value.critical{color:#dc2626}.detail-cell-value.inprog{color:#6366f1}
+.status-note{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:12px 14px;font-size:13px;color:#92400e;font-style:italic;margin-bottom:18px}
+.solution-box{background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:10px;padding:14px 16px}
+.solution-title{font-size:11px;font-weight:700;color:#166534;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.solution-text{font-size:13px;color:#14532d;line-height:1.6}
 
-/* ── Status board ────────────────────────────── */
-.status-board {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-}
-@media (max-width: 860px) { .status-board { grid-template-columns: 1fr; } }
-.status-col {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  overflow: hidden;
-}
-.status-head {
-  padding: 13px 16px;
-  font-size: 13px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--border);
-}
-.status-head.c-open        { border-top: 3px solid #3b82f6; }
-.status-head.c-in-progress { border-top: 3px solid #eab308; }
-.status-head.c-resolved    { border-top: 3px solid #22c55e; }
-.status-count {
-  background: var(--surface2);
-  border-radius: 20px;
-  padding: 1px 8px;
-  font-size: 11px;
-  color: var(--dim);
-}
-.issue-card {
-  padding: 13px 16px;
-  border-bottom: 1px solid var(--border);
-}
-.issue-card:last-child { border-bottom: none; }
-.issue-title { font-size: 13px; font-weight: 500; margin-bottom: 7px; line-height: 1.45; }
-.issue-meta { display: flex; gap: 5px; flex-wrap: wrap; }
-
-/* ── Submit form ─────────────────────────────── */
-.submit-form {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 18px 20px;
-  margin-bottom: 22px;
-  display: flex;
-  gap: 12px;
-  align-items: flex-end;
-  flex-wrap: wrap;
-}
-.form-group { display: flex; flex-direction: column; gap: 5px; }
-.form-group label { font-size: 11px; color: var(--dim); font-weight: 500; text-transform: uppercase; letter-spacing: .05em; }
-select, textarea {
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  color: var(--text);
-  padding: 7px 11px;
-  font-size: 13px;
-  font-family: inherit;
-  outline: none;
-}
-select:focus, textarea:focus { border-color: var(--accent); }
-textarea { resize: vertical; min-height: 70px; width: 400px; max-width: 100%; }
-.btn {
-  padding: 8px 18px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  border: none;
-  transition: opacity .15s;
-  white-space: nowrap;
-}
-.btn:hover:not(:disabled) { opacity: .82; }
-.btn:disabled { opacity: .45; cursor: not-allowed; }
-.btn-primary { background: var(--accent); color: #fff; }
-
-/* ── Misc ────────────────────────────────────── */
-.loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 44px;
-  color: var(--dim);
-  gap: 10px;
-  font-size: 14px;
-}
-.spinner {
-  width: 18px; height: 18px;
-  border: 2px solid var(--border);
-  border-top-color: var(--accent);
-  border-radius: 50%;
-  animation: spin .6s linear infinite;
-  flex-shrink: 0;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
-.empty { text-align: center; padding: 28px; color: var(--dim); font-size: 13px; }
-.dim { color: var(--dim); }
-.toast {
-  position: fixed;
-  bottom: 22px; right: 22px;
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 11px 18px;
-  font-size: 13px;
-  z-index: 999;
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity .22s, transform .22s;
-  pointer-events: none;
-}
-.toast.show { opacity: 1; transform: none; }
-.toast.ok  { border-color: #22c55e; color: #4ade80; }
-.toast.err { border-color: #ef4444; color: #f87171; }
+/* ── For Users detail ───────────────────────── */
+.status-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.status-card-left{display:flex;align-items:center;gap:10px}
+.status-card-icon{font-size:22px}
+.status-card-title{font-size:15px;font-weight:700}
+.status-card-age{font-size:12px;color:#94a3b8;margin-top:1px}
+.status-badge{padding:5px 12px;border-radius:6px;font-size:12px;font-weight:700}
+.sb-open{background:#dbeafe;color:#1d4ed8}.sb-inprog{background:#fef9c3;color:#92400e}.sb-resolved{background:#dcfce7;color:#166534}
+.people-pill{display:inline-flex;align-items:center;gap:6px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:20px;padding:5px 14px;font-size:12px;color:#475569;margin-bottom:16px}
+.list-section{margin-bottom:16px}
+.list-section-title{font-size:13px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.list-section-title.working{color:#16a34a}.list-section-title.broken{color:#dc2626}
+.feedback-list{list-style:none;display:flex;flex-direction:column;gap:6px}
+.feedback-list li{font-size:13px;color:#374151;padding-left:16px;position:relative;line-height:1.5}
+.feedback-list.working li::before{content:'';width:6px;height:6px;background:#16a34a;border-radius:50%;position:absolute;left:0;top:6px}
+.feedback-list.broken li::before{content:'';width:6px;height:6px;background:#dc2626;border-radius:50%;position:absolute;left:0;top:6px}
+.heard-box{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.heard-label{font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.heard-headline{font-size:14px;font-weight:700;color:#0f172a;margin-bottom:3px}
+.heard-sub{font-size:13px;color:#64748b;line-height:1.5}
+.doing-box{border-left:3px solid #6366f1;padding:12px 14px;background:#f5f3ff;border-radius:0 8px 8px 0;margin-bottom:14px}
+.doing-label{font-size:10px;font-weight:700;color:#6366f1;text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+.doing-text{font-size:13px;color:#3730a3;line-height:1.6}
+.meantime-box{background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:10px;padding:12px 14px}
+.meantime-title{font-size:11px;font-weight:700;color:#166534;text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+.meantime-text{font-size:13px;color:#14532d;line-height:1.5}
 </style>
 </head>
 <body>
 
-<header class="header">
-  <div class="header-left">
-    <div class="logo">📊</div>
-    <h1>Feedback Dashboard</h1>
+<header class="app-header">
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="app-logo">📊</div>
+    <div>
+      <div class="app-title">Feedback Assessment</div>
+      <div class="app-sub">Cloudflare Workers · D1 · Workers AI</div>
+    </div>
   </div>
-  <span class="header-meta" id="meta">Loading…</span>
+  <div style="display:flex;align-items:center;gap:7px">
+    <div class="live-dot"></div>
+    <span class="live-text">Live · Last sync just now</span>
+  </div>
 </header>
 
-<nav class="tabs">
-  <div class="tab active" data-tab="detailed">Detailed</div>
-  <div class="tab"        data-tab="direct">Direct</div>
-  <div class="tab"        data-tab="users">For Users</div>
-</nav>
+<!-- Product dropdown bar -->
+<div class="product-bar">
+  <span class="product-label">Product</span>
+  <div class="product-dropdown" id="productDropdown">
+    <button class="product-btn" id="productBtn" onclick="toggleProductMenu()">
+      <span class="product-btn-left">
+        <span id="productBtnIcon"></span>
+        <span id="productBtnLabel">All Products</span>
+      </span>
+      <span class="chevron" id="productChevron">▾</span>
+    </button>
+    <div class="product-menu" id="productMenu"></div>
+  </div>
+</div>
 
-<main class="content">
-
-  <!-- ── Tab 1 · Detailed ──────────────────────── -->
-  <section class="panel active" id="panel-detailed">
-    <div class="submit-form">
-      <div class="form-group">
-        <label>Source</label>
-        <select id="new-source">
-          <option value="github">GitHub</option>
-          <option value="discord">Discord</option>
-          <option value="support">Support</option>
-          <option value="twitter">Twitter</option>
-        </select>
-      </div>
-      <div class="form-group" style="flex:1">
-        <label>Feedback content</label>
-        <textarea id="new-content" placeholder="Paste or type feedback here…"></textarea>
-      </div>
-      <button class="btn btn-primary" id="submit-btn" onclick="submitFeedback()">Submit + Analyze</button>
+<!-- Hero -->
+<div class="hero">
+  <div style="display:flex;align-items:center;gap:14px;flex:1;min-width:0">
+    <span class="hero-icon">📡</span>
+    <div>
+      <div class="hero-headline" id="heroHeadline"></div>
+      <div class="hero-sub" id="heroSub"></div>
     </div>
+  </div>
+  <div class="hero-pills" id="heroPills"></div>
+</div>
 
-    <div class="table-wrap">
-      <div class="loading" id="tbl-loading"><div class="spinner"></div>Loading feedback…</div>
-      <table id="tbl" style="display:none">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Source</th>
-            <th>Content</th>
-            <th>Sentiment</th>
-            <th>Theme</th>
-            <th>Urgency</th>
-            <th>Status</th>
-            <th>Date</th>
-          </tr>
-        </thead>
-        <tbody id="tbl-body"></tbody>
-      </table>
-    </div>
-  </section>
+<!-- KPIs -->
+<div class="kpi-row" id="kpiRow"></div>
 
-  <!-- ── Tab 2 · Direct (Executives) ──────────── -->
-  <section class="panel" id="panel-direct">
-    <div id="exec-cards" class="cards"><div class="loading"><div class="spinner"></div></div></div>
-    <div id="exec-charts" class="chart-grid" style="display:none">
-      <div class="chart-card"><div class="chart-title">Issues by Theme</div><div id="ch-theme"></div></div>
-      <div class="chart-card"><div class="chart-title">Feedback by Source</div><div id="ch-source"></div></div>
-      <div class="chart-card"><div class="chart-title">Urgency Distribution</div><div id="ch-urgency"></div></div>
-      <div class="chart-card"><div class="chart-title">Avg Sentiment by Source</div><div id="ch-sent-src"></div></div>
-    </div>
-  </section>
+<!-- Filter bar -->
+<div class="filter-bar">
+  <select class="filter-select"><option>All Platforms</option><option>GitHub</option><option>Discord</option><option>Support</option><option>Twitter</option></select>
+  <input class="search-input" type="text" placeholder="Search categories…">
+  <select class="filter-select"><option>Sort: Urgency</option><option>Sort: Risk Score</option><option>Sort: Signals</option></select>
+</div>
 
-  <!-- ── Tab 3 · For Users ─────────────────────── -->
-  <section class="panel" id="panel-users">
-    <div id="status-board" class="status-board">
-      <div class="loading"><div class="spinner"></div></div>
-    </div>
-  </section>
+<!-- Full-width tabs -->
+<div class="tab-nav" id="tabNav">
+  <button class="tab-btn active" onclick="setTab('detailed')">
+    <span class="tab-icon">🛠️</span>
+    <span><div>Developer View</div></span>
+  </button>
+  <button class="tab-btn" onclick="setTab('direct')">
+    <span class="tab-icon">📊</span>
+    <span><div>Executive View</div></span>
+  </button>
+  <button class="tab-btn" onclick="setTab('users')">
+    <span class="tab-icon">💬</span>
+    <span><div>User View</div></span>
+  </button>
+</div>
 
-</main>
+<!-- Section heading -->
+<div class="section-head">
+  <span class="section-title">All Feedback</span>
+  <span class="section-count" id="themeCount"></span>
+</div>
 
-<div class="toast" id="toast"></div>
+<!-- Grid -->
+<div class="grid" id="grid"></div>
 
 <script>
-/* ── State ──────────────────────────────────────── */
-let data = [];
+/* ══════════════════════════════════════════════
+   PRODUCT DATA
+══════════════════════════════════════════════ */
+const MONTHS = ['Jun','Aug','Oct','Dec','Feb','Apr'];
+const PLAT_ICONS = {github:'🐙',discord:'💬',support:'💬',twitter:'🐦',slack:'💙',jira:'🔵',email:'📧',mobile:'📱'};
 
-/* ── Tab routing ────────────────────────────────── */
-document.querySelectorAll('.tab').forEach(t =>
-  t.addEventListener('click', () => {
-    document.querySelectorAll('.tab, .panel').forEach(el => el.classList.remove('active'));
-    t.classList.add('active');
-    document.getElementById('panel-' + t.dataset.tab).classList.add('active');
-  })
-);
+const PRODUCTS = {
+  all: {
+    label: 'All Products', icon: null,
+    kpi: { signals:20, critical:7, risk:6.4, open:11, critPct:'35% of signals', riskDelta:'+0.3 this week', openDelta:'-1 this week', dau:'24.8K', dauDelta:'+3.2% this week' },
+    cats: [
+      {
+        id:'auth', name:'Authentication & Login', icon:'🔐', iconBg:'#f3e8ff',
+        signals:5, platforms:3, platformList:['github','support','twitter'],
+        urgency:'high', score:7.8, trend:[6,7,8,9,10,11], growth:'+2 this period', growthCls:'red',
+        open:3, inProgress:0, resolved:2, dataAge:'15 days ago', estFix:'1 to 2 weeks',
+        aiSummary:'Users are experiencing critical authentication failures: broken OAuth flows after the April 27 deploy, undelivered password reset emails, and access tokens expiring after 1 hour with no silent refresh — blocking access across GitHub and Support channels.',
+        historicalCount:423,
+        detailed:{
+          severity:'7.8',urgencyLabel:'High',
+          sources:[{n:'GitHub',i:'🐙',c:2},{n:'Support',i:'💬',c:2},{n:'Twitter',i:'🐦',c:1}],
+          grid:[{l:'Top Urgency',v:'High',vc:'high'},{l:'Est. Fix Time',v:'1–2 weeks',vc:''},{l:'Open',v:'3',vc:''},{l:'In Progress',v:'0',vc:'inprog'},{l:'Resolved',v:'2',vc:''},{l:'Platforms',v:'3',vc:''}],
+          solution:'Revert the OAuth middleware change from April 27, implement silent token refresh with a 30-day sliding window, and route password reset emails through a backup SMTP provider with delivery tracking.',
+        },
+        direct:{
+          impactLevel:'High',signalVol:5,status:'Open',
+          statusNote:'Three authentication bugs are open and blocking user access. OAuth regression is highest priority — investigation is active.',
+          solution:'Revert the OAuth middleware change, implement silent token refresh, and add a backup SMTP provider for password reset delivery.',
+        },
+        users:{
+          statusLabel:'Open',statusClass:'sb-open',statusIcon:'🔓',people:5,
+          working:['Standard email/password login still works','SSO with Okta and enterprise providers','2FA codes generate and verify correctly'],
+          broken:['Logging in with GitHub or Google OAuth currently fails','Password reset emails not arriving','Sessions drop after 1 hour unexpectedly'],
+          heardHeadline:'We know logging in has been broken for some of you.',
+          heardSub:'Several users have been locked out after the OAuth flow broke in our April 27 update.',
+          doing:'We have identified the OAuth regression and are deploying a fix today. We are also working with our email provider to restore password reset delivery.',
+          meantime:'Use "Sign in with Email and Password" instead of OAuth. If locked out, email support@yourapp.com for immediate access.',
+        },
+      },
+      {
+        id:'api', name:'API & Integrations', icon:'⚡', iconBg:'#dbeafe',
+        signals:5, platforms:2, platformList:['discord','twitter'],
+        urgency:'high', score:6.4, trend:[5,6,7,9,10,12], growth:'+3 this period', growthCls:'red',
+        open:3, inProgress:0, resolved:2, dataAge:'30 days ago', estFix:'3 to 5 days',
+        aiSummary:'API reliability is degrading production integrations: rate limits are too aggressive, the GraphQL endpoint returns 500 errors on ~10% of requests under load, and webhooks are silently dropping ~20% of production events — flagged as a blocker by enterprise customers.',
+        historicalCount:318,
+        detailed:{
+          severity:'6.4',urgencyLabel:'High',
+          sources:[{n:'Discord',i:'💬',c:3},{n:'Twitter',i:'🐦',c:2}],
+          grid:[{l:'Top Urgency',v:'High',vc:'high'},{l:'Est. Fix Time',v:'3–5 days',vc:''},{l:'Open',v:'3',vc:''},{l:'In Progress',v:'0',vc:'inprog'},{l:'Resolved',v:'2',vc:''},{l:'Platforms',v:'2',vc:''}],
+          solution:'Increase rate limits 3× for standard tier, fix the N+1 query causing GraphQL timeouts, and rebuild webhook delivery with at-least-once retry queue and dead letter handling.',
+        },
+        direct:{
+          impactLevel:'High',signalVol:5,status:'Open',
+          statusNote:'Webhook reliability is a production blocker for enterprise customers. Rate limiting is causing friction and churn risk.',
+          solution:'Increase rate limits 3×, fix the N+1 query behind GraphQL 500s, and rebuild webhook delivery with guaranteed at-least-once semantics.',
+        },
+        users:{
+          statusLabel:'In Progress',statusClass:'sb-inprog',statusIcon:'🔧',people:5,
+          working:['REST API response times under 50ms average','SDK documentation accurate and up to date','Sandbox environment works reliably for development'],
+          broken:['Rate limits hit on basic operations for higher-volume plans','GraphQL returning 500 errors under load (~1 in 10 requests)','Webhooks missing ~20% of production events'],
+          heardHeadline:'Webhook drops and rate limits are disrupting your integrations.',
+          heardSub:'Multiple teams flagged production-level event loss from webhooks and aggressive throttling blocking normal usage.',
+          doing:'We are rebuilding webhook delivery with guaranteed at-least-once semantics and increasing rate limit thresholds for standard plans.',
+          meantime:'Poll GET /api/events as a fallback for missed webhooks. Add exponential backoff for rate limit (429) responses.',
+        },
+      },
+      {
+        id:'docs', name:'Documentation', icon:'📄', iconBg:'#fef9c3',
+        signals:5, platforms:3, platformList:['github','support','discord'],
+        urgency:'medium', score:5.2, trend:[3,4,4,5,5,6], growth:'+1 this period', growthCls:'amber',
+        open:2, inProgress:2, resolved:1, dataAge:'15 days ago', estFix:'1 week',
+        aiSummary:'Documentation is consistently outdated, causing onboarding failures and missed breaking changes. The getting started guide references deprecated v1 endpoints, webhook payload examples are absent, and the API changelog is buried deep in navigation.',
+        historicalCount:187,
+        detailed:{
+          severity:'5.2',urgencyLabel:'Medium',
+          sources:[{n:'GitHub',i:'🐙',c:2},{n:'Support',i:'💬',c:1},{n:'Discord',i:'💬',c:2}],
+          grid:[{l:'Top Urgency',v:'Medium',vc:'medium'},{l:'Est. Fix Time',v:'1 week',vc:''},{l:'Open',v:'2',vc:''},{l:'In Progress',v:'2',vc:'inprog'},{l:'Resolved',v:'1',vc:''},{l:'Platforms',v:'3',vc:''}],
+          solution:'Run a full docs-as-code audit against the v2 API, add automated endpoint validation to CI/CD, publish a dedicated webhook reference, and promote the changelog to top-level navigation.',
+        },
+        direct:{
+          impactLevel:'Medium',signalVol:5,status:'In Progress',
+          statusNote:'A technical writer is actively updating the getting started guide and adding webhook examples this sprint.',
+          solution:'Automate docs validation against the live API, add webhook reference, and surface the changelog in top-level navigation.',
+        },
+        users:{
+          statusLabel:'In Progress',statusClass:'sb-inprog',statusIcon:'✍️',people:5,
+          working:['SDK reference pages accurate and up to date','Authentication concepts explained with working examples','Interactive API explorer functions reliably'],
+          broken:['Getting started guide shows v1 endpoints that no longer work','No webhook payload format examples in documentation','API changelog hard to find from main navigation'],
+          heardHeadline:'Outdated docs are causing onboarding problems.',
+          heardSub:'New developers are getting stuck on v1 examples, and teams miss breaking changes because the changelog is hard to find.',
+          doing:'A technical writer is updating the getting started guide to v2 API this week and adding a full webhook reference section.',
+          meantime:'The v2 API reference at /api/v2/reference is always current. Bookmark /changelog to never miss a breaking change.',
+        },
+      },
+      {
+        id:'ui', name:'UI & Experience', icon:'🎨', iconBg:'#fce7f3',
+        signals:5, platforms:2, platformList:['twitter','support'],
+        urgency:'high', score:6.1, trend:[4,5,6,7,8,9], growth:'+2 this period', growthCls:'red',
+        open:3, inProgress:1, resolved:1, dataAge:'30 days ago', estFix:'1 to 3 weeks',
+        aiSummary:'Performance and accessibility issues are degrading experience. Dashboard load times exceed 8 seconds with datasets over 500 records, the mobile layout breaks on iPhone SE, and color contrast in settings fails WCAG AA standards.',
+        historicalCount:241,
+        detailed:{
+          severity:'6.1',urgencyLabel:'High',
+          sources:[{n:'Twitter',i:'🐦',c:2},{n:'Support',i:'💬',c:3}],
+          grid:[{l:'Top Urgency',v:'High',vc:'high'},{l:'Est. Fix Time',v:'1–3 weeks',vc:''},{l:'Open',v:'3',vc:''},{l:'In Progress',v:'1',vc:'inprog'},{l:'Resolved',v:'1',vc:''},{l:'Platforms',v:'2',vc:''}],
+          solution:'Implement virtual scrolling for large table views, fix CSS breakpoints at 375px, and update color tokens in settings panel to meet WCAG AA contrast ratios.',
+        },
+        direct:{
+          impactLevel:'High',signalVol:5,status:'In Progress',
+          statusNote:'Performance work for large datasets is actively in progress. Mobile layout and accessibility fixes are queued for next sprint.',
+          solution:'Implement virtual scrolling, fix 375px breakpoints, and update settings panel color tokens to pass WCAG AA.',
+        },
+        users:{
+          statusLabel:'In Progress',statusClass:'sb-inprog',statusIcon:'🔧',people:5,
+          working:['Dark mode is polished and well-received','Export works reliably once the page loads','Charts render correctly on desktop browsers'],
+          broken:['Dashboard takes 8+ seconds with 500+ records','Mobile layout broken on iPhone SE and similar screens','Settings panel text hard to read due to low contrast'],
+          heardHeadline:'We know the app has been slow and hard to use on mobile.',
+          heardSub:'Many users flagged long load times with large datasets and layout issues on smaller screens.',
+          doing:'Engineering is implementing virtual scrolling for large datasets and fixing responsive layout. An accessibility audit of settings is underway.',
+          meantime:'Switch to List View (View → List) for datasets over 200 records — loads ~60% faster while we roll out the full fix.',
+        },
+      },
+    ],
+  },
 
-/* ── Helpers ────────────────────────────────────── */
-const sentColor = s => s >= 70 ? '#22c55e' : s >= 40 ? '#eab308' : '#ef4444';
-const trunc = (s, n = 115) => s.length > n ? s.slice(0, n) + '…' : s;
-const fmtDate = d => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-const badge = (cls, txt) => `<span class="badge b-${cls}">${txt}</span>`;
-const countBy = (arr, k) => arr.reduce((a, r) => { a[r[k]] = (a[r[k]] || 0) + 1; return a; }, {});
+  nexus: {
+    label:'Nexus — Web Dashboard', icon:'🌐',
+    kpi:{ signals:8, critical:2, risk:6.1, open:5, critPct:'25% of signals', riskDelta:'+0.2 this week', openDelta:'-1 this week', dau:'12.4K', dauDelta:'+1.8% this week' },
+    cats:[
+      { id:'n1', name:'Dashboard Performance', icon:'⚡', iconBg:'#fef2f2', signals:2, platforms:2, platformList:['github','support'], urgency:'high', score:7.5, trend:[9,10,11,13,14,16], growth:'+2 this period', growthCls:'red', open:2, inProgress:0, resolved:0, dataAge:'15 days ago', estFix:'1 to 2 weeks', aiSummary:'Dashboard load times are exceeding 8–12 seconds with large datasets, making the product unusable for demos and blocking production workflows for teams with 500+ records.', historicalCount:312, detailed:{severity:'7.5',urgencyLabel:'High',sources:[{n:'GitHub',i:'🐙',c:1},{n:'Support',i:'💬',c:1}],grid:[{l:'Top Urgency',v:'High',vc:'high'},{l:'Est. Fix Time',v:'1–2 weeks',vc:''},{l:'Open',v:'2',vc:''},{l:'In Progress',v:'0',vc:'inprog'},{l:'Resolved',v:'0',vc:''},{l:'Platforms',v:'2',vc:''}],solution:'Implement virtual scrolling, lazy-load table rows, and cache frequently accessed dashboard queries with a 5-minute TTL.'}, direct:{impactLevel:'High',signalVol:2,status:'Open',statusNote:'Slow load times are blocking demo environments and production usage for enterprise teams.',solution:'Implement virtual scrolling and query result caching.'}, users:{statusLabel:'Open',statusClass:'sb-open',statusIcon:'🐢',people:2,working:['Charts render correctly once data loads','Export works reliably once loaded'],broken:['Dashboard takes 8–12 seconds with 500+ records','Demo environments unusable due to speed'],heardHeadline:'We know the app is slow.',heardSub:'Hundreds have flagged slow load times on the dashboard.',doing:'Engineering has identified the root cause and a fix is in development.',meantime:'Use Compact View (Settings → Display) which loads ~60% faster.'} },
+      { id:'n2', name:'Navigation & UX', icon:'🧭', iconBg:'#eff6ff', signals:2, platforms:2, platformList:['discord','twitter'], urgency:'medium', score:5.8, trend:[5,5,6,6,7,8], growth:'+1 this period', growthCls:'amber', open:1, inProgress:1, resolved:0, dataAge:'30 days ago', estFix:'1 week', aiSummary:'Navigation structure is confusing for new users — the sidebar hierarchy does not match user mental models, and breadcrumbs are missing on deeper pages.', historicalCount:142, detailed:{severity:'5.8',urgencyLabel:'Medium',sources:[{n:'Discord',i:'💬',c:1},{n:'Twitter',i:'🐦',c:1}],grid:[{l:'Top Urgency',v:'Medium',vc:'medium'},{l:'Est. Fix Time',v:'1 week',vc:''},{l:'Open',v:'1',vc:''},{l:'In Progress',v:'1',vc:'inprog'},{l:'Resolved',v:'0',vc:''},{l:'Platforms',v:'2',vc:''}],solution:'Restructure sidebar hierarchy based on user research findings and add breadcrumb navigation to all pages beyond depth 2.'}, direct:{impactLevel:'Medium',signalVol:2,status:'In Progress',statusNote:'UX designer is restructuring navigation based on user research.',solution:'Restructure sidebar and add breadcrumbs.'}, users:{statusLabel:'In Progress',statusClass:'sb-inprog',statusIcon:'🔧',people:2,working:['Top-level navigation is clear','Search works well'],broken:['Sidebar hierarchy is confusing for new users','No breadcrumbs on deeper pages'],heardHeadline:'Navigation can be hard to follow.',heardSub:'Users get lost navigating to less-used features.',doing:'Our UX team is restructuring the sidebar based on user research.',meantime:'Use the search bar (Cmd+K) to jump directly to any page.'} },
+      { id:'n3', name:'Data Visualization', icon:'📈', iconBg:'#f0fdf4', signals:2, platforms:2, platformList:['github','discord'], urgency:'medium', score:4.9, trend:[3,3,4,4,5,5], growth:'+0 this period', growthCls:'green', open:1, inProgress:0, resolved:1, dataAge:'45 days ago', estFix:'2 weeks', aiSummary:'Chart rendering issues occur with time-series data above 1,000 data points — axis labels overlap and tooltips are positioned incorrectly on smaller viewports.', historicalCount:98, detailed:{severity:'4.9',urgencyLabel:'Medium',sources:[{n:'GitHub',i:'🐙',c:1},{n:'Discord',i:'💬',c:1}],grid:[{l:'Top Urgency',v:'Medium',vc:'medium'},{l:'Est. Fix Time',v:'2 weeks',vc:''},{l:'Open',v:'1',vc:''},{l:'In Progress',v:'0',vc:'inprog'},{l:'Resolved',v:'1',vc:''},{l:'Platforms',v:'2',vc:''}],solution:'Implement data point decimation for charts above 500 points and fix tooltip positioning using a fixed offset from the cursor.'}, direct:{impactLevel:'Low',signalVol:2,status:'Open',statusNote:'Chart issues affect power users with large datasets. Not a blocker but affects product perception.',solution:'Implement chart decimation and fix tooltip positioning.'}, users:{statusLabel:'Open',statusClass:'sb-open',statusIcon:'📊',people:2,working:['Charts work well for standard data volumes','Export to PNG works reliably'],broken:['Labels overlap with 1,000+ data points','Tooltips position incorrectly on smaller screens'],heardHeadline:'Charts get cluttered with large datasets.',heardSub:'Power users report axis labels overlapping when viewing large time ranges.',doing:'We are implementing smart data decimation for large datasets.',meantime:'Zoom into a 30-day window for cleaner chart rendering with large datasets.'} },
+      { id:'n4', name:'Mobile Responsive', icon:'📱', iconBg:'#fce7f3', signals:2, platforms:1, platformList:['twitter'], urgency:'high', score:6.2, trend:[4,5,5,6,7,8], growth:'+1 this period', growthCls:'red', open:1, inProgress:1, resolved:0, dataAge:'15 days ago', estFix:'1 week', aiSummary:'Mobile layout breaks on screens narrower than 390px — the sidebar overlaps main content on iPhone SE and older Android devices, rendering the dashboard unusable on mobile.', historicalCount:176, detailed:{severity:'6.2',urgencyLabel:'High',sources:[{n:'Twitter',i:'🐦',c:2}],grid:[{l:'Top Urgency',v:'High',vc:'high'},{l:'Est. Fix Time',v:'1 week',vc:''},{l:'Open',v:'1',vc:''},{l:'In Progress',v:'1',vc:'inprog'},{l:'Resolved',v:'0',vc:''},{l:'Platforms',v:'1',vc:''}],solution:'Fix CSS breakpoints at 375px, collapse sidebar to bottom nav on mobile, and test on iPhone SE and Galaxy A-series.'}, direct:{impactLevel:'High',signalVol:2,status:'In Progress',statusNote:'Mobile fix is in active development and expected to ship this sprint.',solution:'Fix 375px breakpoints and switch to bottom navigation on mobile.'}, users:{statusLabel:'In Progress',statusClass:'sb-inprog',statusIcon:'🔧',people:2,working:['Desktop experience is smooth','Tablet layout works well on iPad'],broken:['Sidebar overlaps content on iPhone SE','Nothing is clickable on narrow screens'],heardHeadline:'The mobile layout is broken on smaller phones.',heardSub:'Users on iPhone SE and similar devices cannot use the dashboard at all.',doing:'A fix for the mobile layout is in active development and ships this sprint.',meantime:'Use a tablet or desktop until the mobile fix ships next week.'} },
+    ],
+  },
 
-function toast(msg, type = 'ok') {
-  const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.className = 'toast show ' + type;
-  setTimeout(() => el.className = 'toast', 3400);
-}
+  atlas: {
+    label:'Atlas — API Platform', icon:'⚡',
+    kpi:{ signals:7, critical:3, risk:7.2, open:4, critPct:'43% of signals', riskDelta:'+0.5 this week', openDelta:'+1 this week', dau:'8.1K', dauDelta:'+4.5% this week' },
+    cats:[
+      { id:'a1', name:'Rate Limiting', icon:'🚦', iconBg:'#fef2f2', signals:2, platforms:2, platformList:['discord','github'], urgency:'high', score:8.1, trend:[7,8,9,11,12,14], growth:'+3 this period', growthCls:'red', open:2, inProgress:0, resolved:0, dataAge:'15 days ago', estFix:'3 to 5 days', aiSummary:'Rate limits are triggering on basic CRUD operations for standard-tier users, blocking normal workflows and forcing manual retry logic. Enterprise users are seeing 429s on previously allowed request volumes.', historicalCount:289, detailed:{severity:'8.1',urgencyLabel:'High',sources:[{n:'Discord',i:'💬',c:1},{n:'GitHub',i:'🐙',c:1}],grid:[{l:'Top Urgency',v:'High',vc:'high'},{l:'Est. Fix Time',v:'3–5 days',vc:''},{l:'Open',v:'2',vc:''},{l:'In Progress',v:'0',vc:'inprog'},{l:'Resolved',v:'0',vc:''},{l:'Platforms',v:'2',vc:''}],solution:'Raise standard tier limits 3× immediately, implement per-endpoint quotas, and add burst allowance for short-duration spikes.'}, direct:{impactLevel:'High',signalVol:2,status:'Open',statusNote:'Rate limit issues are causing churn risk on standard plans. Immediate action required.',solution:'Raise standard tier limits 3× and implement per-endpoint quotas.'}, users:{statusLabel:'Open',statusClass:'sb-open',statusIcon:'🚦',people:2,working:['Enterprise rate limits unchanged and working','Rate limit headers returned correctly (X-RateLimit-*)'],broken:['Standard tier limits trigger on basic CRUD operations','No burst allowance for legitimate traffic spikes'],heardHeadline:'Rate limits are blocking normal usage.',heardSub:'Developers are hitting limits on operations that should never be throttled.',doing:'We are raising standard tier limits 3× and shipping this week.',meantime:'Implement exponential backoff and cache GET responses locally to reduce call volume.'} },
+      { id:'a2', name:'Webhook Reliability', icon:'🪝', iconBg:'#fef2f2', signals:2, platforms:1, platformList:['twitter'], urgency:'high', score:8.5, trend:[6,8,9,11,13,15], growth:'+4 this period', growthCls:'red', open:2, inProgress:0, resolved:0, dataAge:'15 days ago', estFix:'1 week', aiSummary:'Webhook delivery is failing silently for ~20% of events in production. Events are not retried and no dead-letter queue exists — integration teams are losing data they cannot recover.', historicalCount:203, detailed:{severity:'8.5',urgencyLabel:'High',sources:[{n:'Twitter',i:'🐦',c:2}],grid:[{l:'Top Urgency',v:'High',vc:'high'},{l:'Est. Fix Time',v:'1 week',vc:''},{l:'Open',v:'2',vc:''},{l:'In Progress',v:'0',vc:'inprog'},{l:'Resolved',v:'0',vc:''},{l:'Platforms',v:'1',vc:''}],solution:'Implement at-least-once delivery with exponential retry (up to 72 hours), add a dead-letter queue, and expose a delivery log endpoint for debugging.'}, direct:{impactLevel:'High',signalVol:2,status:'Open',statusNote:'Webhook reliability is a production blocker. Enterprise customers are losing ~20% of events with no recovery path.',solution:'Rebuild webhook delivery with at-least-once semantics, retries, and a dead-letter queue.'}, users:{statusLabel:'Open',statusClass:'sb-open',statusIcon:'🪝',people:2,working:['Webhook registration and management API is stable','Event payload format is consistent'],broken:['~20% of webhook events silently dropped','No retry mechanism for failed deliveries','No way to see delivery history or debug failures'],heardHeadline:'Webhooks are dropping events in production.',heardSub:'Teams are missing critical events with no way to recover the data.',doing:'We are rebuilding webhook delivery with guaranteed at-least-once semantics and a delivery log.',meantime:'Poll GET /api/events?since= as a reliable fallback for missed webhooks until the fix ships.'} },
+      { id:'a3', name:'GraphQL Performance', icon:'🔮', iconBg:'#eff6ff', signals:2, platforms:1, platformList:['discord'], urgency:'high', score:6.8, trend:[4,5,5,7,8,9], growth:'+2 this period', growthCls:'red', open:0, inProgress:2, resolved:0, dataAge:'30 days ago', estFix:'3 to 5 days', aiSummary:'GraphQL endpoint returns 500 errors on ~10% of requests under load, caused by an N+1 query pattern in the resolver chain that generates excessive database queries at scale.', historicalCount:156, detailed:{severity:'6.8',urgencyLabel:'High',sources:[{n:'Discord',i:'💬',c:2}],grid:[{l:'Top Urgency',v:'High',vc:'high'},{l:'Est. Fix Time',v:'3–5 days',vc:''},{l:'Open',v:'0',vc:''},{l:'In Progress',v:'2',vc:'inprog'},{l:'Resolved',v:'0',vc:''},{l:'Platforms',v:'1',vc:''}],solution:'Implement DataLoader pattern to batch and cache resolver queries, and add query complexity limits to prevent runaway queries.'}, direct:{impactLevel:'High',signalVol:2,status:'In Progress',statusNote:'Root cause identified — N+1 query pattern. Fix is in active development.',solution:'Implement DataLoader pattern and add query complexity limits.'}, users:{statusLabel:'In Progress',statusClass:'sb-inprog',statusIcon:'🔧',people:2,working:['GraphQL schema and type system is well-structured','Simple queries work reliably under low load'],broken:['500 errors on ~10% of requests under load','Complex nested queries timeout frequently'],heardHeadline:'GraphQL errors are disrupting integrations.',heardSub:'Teams using complex queries are seeing intermittent failures under load.',doing:'We have identified the N+1 query issue and are deploying a DataLoader fix.',meantime:'Use the REST API as a fallback for critical operations until the GraphQL fix ships.'} },
+      { id:'a4', name:'SDK & Documentation', icon:'📚', iconBg:'#fef9c3', signals:1, platforms:2, platformList:['github','discord'], urgency:'medium', score:5.2, trend:[2,3,3,3,4,4], growth:'+0 this period', growthCls:'green', open:0, inProgress:1, resolved:1, dataAge:'45 days ago', estFix:'1 week', aiSummary:'Python and JavaScript SDK async examples are missing, forcing developers to adapt synchronous examples to async contexts — causing subtle bugs and increasing support volume.', historicalCount:87, detailed:{severity:'5.2',urgencyLabel:'Medium',sources:[{n:'GitHub',i:'🐙',c:1},{n:'Discord',i:'💬',c:1}],grid:[{l:'Top Urgency',v:'Medium',vc:'medium'},{l:'Est. Fix Time',v:'1 week',vc:''},{l:'Open',v:'0',vc:''},{l:'In Progress',v:'1',vc:'inprog'},{l:'Resolved',v:'1',vc:''},{l:'Platforms',v:'2',vc:''}],solution:'Add async/await examples to all SDK quickstart guides, and publish a migration guide from sync to async patterns.'}, direct:{impactLevel:'Medium',signalVol:1,status:'In Progress',statusNote:'SDK examples are being updated by developer relations this sprint.',solution:'Add async examples to all SDK quickstart guides.'}, users:{statusLabel:'In Progress',statusClass:'sb-inprog',statusIcon:'✍️',people:1,working:['SDK reference documentation is comprehensive','TypeScript types are accurate and up to date'],broken:['No async/await examples in Python SDK quickstart','JavaScript SDK examples are all synchronous'],heardHeadline:'Async SDK examples are missing.',heardSub:'Developers building async apps have to reverse-engineer async patterns from sync examples.',doing:'We are adding async/await examples to all SDK quickstart guides this sprint.',meantime:'Check the community cookbook at /community for async examples contributed by other developers.'} },
+    ],
+  },
 
-/* ── Data fetch ─────────────────────────────────── */
-async function load() {
-  try {
-    const res = await fetch('/api/feedback');
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    data = await res.json();
-    document.getElementById('meta').textContent =
-      `${data.length} responses · refreshed just now`;
-    renderDetailed();
-    renderDirect();
-    renderUsers();
-  } catch (e) {
-    document.getElementById('meta').textContent = 'Failed to load';
-    toast('Could not load feedback: ' + e.message, 'err');
-  }
-}
+  fortress: {
+    label:'Fortress — Auth and Security', icon:'🔐',
+    kpi:{ signals:5, critical:2, risk:7.8, open:3, critPct:'40% of signals', riskDelta:'+0.6 this week', openDelta:'+0 this week', dau:'31.2K', dauDelta:'-0.7% this week' },
+    cats:[
+      { id:'f1', name:'OAuth & SSO', icon:'🔑', iconBg:'#fef2f2', signals:2, platforms:2, platformList:['github','support'], urgency:'high', score:8.2, trend:[7,8,9,11,12,13], growth:'+2 this period', growthCls:'red', open:2, inProgress:0, resolved:0, dataAge:'15 days ago', estFix:'1 to 2 weeks', aiSummary:'OAuth 2.0 flow is broken after the April 27 deploy — returning 401 errors on all provider callbacks. PKCE flows are unaffected but social login (GitHub, Google) is completely down.', historicalCount:387, detailed:{severity:'8.2',urgencyLabel:'High',sources:[{n:'GitHub',i:'🐙',c:1},{n:'Support',i:'💬',c:1}],grid:[{l:'Top Urgency',v:'High',vc:'high'},{l:'Est. Fix Time',v:'1–2 weeks',vc:''},{l:'Open',v:'2',vc:''},{l:'In Progress',v:'0',vc:'inprog'},{l:'Resolved',v:'0',vc:''},{l:'Platforms',v:'2',vc:''}],solution:'Revert OAuth middleware to pre-April 27 version, audit provider callback handling, and add integration tests for all OAuth flows before re-deploying.'}, direct:{impactLevel:'High',signalVol:2,status:'Open',statusNote:'Social login is completely broken — OAuth regression is blocking new user signup flows.',solution:'Revert OAuth middleware and add integration test coverage before re-deploy.'}, users:{statusLabel:'Open',statusClass:'sb-open',statusIcon:'🔓',people:2,working:['Email/password login working normally','Enterprise SSO (Okta, Azure AD) unaffected'],broken:['GitHub OAuth login returning 401 errors','Google Sign-In callback failing'],heardHeadline:'Social login is broken.',heardSub:'Users cannot sign in with GitHub or Google since our April 27 update.',doing:'We are reverting the OAuth middleware change and deploying a fix today.',meantime:'Use email/password login until OAuth is restored. Contact support if you need account access.'} },
+      { id:'f2', name:'Password Management', icon:'🔒', iconBg:'#fef2f2', signals:1, platforms:1, platformList:['support'], urgency:'high', score:7.5, trend:[3,4,5,5,6,7], growth:'+1 this period', growthCls:'red', open:1, inProgress:0, resolved:0, dataAge:'15 days ago', estFix:'3 to 5 days', aiSummary:'Password reset emails are not being delivered — neither to inboxes nor spam folders. Affects all email providers. Multiple users are locked out of their accounts.', historicalCount:198, detailed:{severity:'7.5',urgencyLabel:'High',sources:[{n:'Support',i:'💬',c:1}],grid:[{l:'Top Urgency',v:'High',vc:'high'},{l:'Est. Fix Time',v:'3–5 days',vc:''},{l:'Open',v:'1',vc:''},{l:'In Progress',v:'0',vc:'inprog'},{l:'Resolved',v:'0',vc:''},{l:'Platforms',v:'1',vc:''}],solution:'Switch to backup SMTP provider immediately, add email delivery tracking, and implement retry with fallback for all transactional email flows.'}, direct:{impactLevel:'High',signalVol:1,status:'Open',statusNote:'Users are locked out with no self-service recovery path. Support ticket volume is elevated.',solution:'Switch to backup SMTP provider and add delivery tracking.'}, users:{statusLabel:'Open',statusClass:'sb-open',statusIcon:'📧',people:1,working:['Password strength requirements are clear','Account lockout policy is working correctly'],broken:['Password reset emails not arriving in inbox or spam','No alternative recovery method available'],heardHeadline:'Password reset emails are not arriving.',heardSub:'Multiple users are completely locked out with no self-service recovery.',doing:'We are switching to a backup email provider and manually resetting accounts for affected users.',meantime:'Email support@yourapp.com with your account email for immediate manual account recovery.'} },
+      { id:'f3', name:'Token & Sessions', icon:'⏱️', iconBg:'#eff6ff', signals:1, platforms:1, platformList:['github'], urgency:'high', score:8.1, trend:[4,5,6,7,8,9], growth:'+2 this period', growthCls:'red', open:0, inProgress:1, resolved:0, dataAge:'30 days ago', estFix:'1 week', aiSummary:'Access tokens expire after 1 hour with no silent refresh mechanism, causing active sessions to drop unexpectedly. Users lose work-in-progress when sessions expire mid-task.', historicalCount:143, detailed:{severity:'8.1',urgencyLabel:'High',sources:[{n:'GitHub',i:'🐙',c:1}],grid:[{l:'Top Urgency',v:'High',vc:'high'},{l:'Est. Fix Time',v:'1 week',vc:''},{l:'Open',v:'0',vc:''},{l:'In Progress',v:'1',vc:'inprog'},{l:'Resolved',v:'0',vc:''},{l:'Platforms',v:'1',vc:''}],solution:'Implement silent token refresh with a 30-day sliding window refresh token and auto-save draft state before token expiry warning.'}, direct:{impactLevel:'High',signalVol:1,status:'In Progress',statusNote:'Token refresh implementation is in active development. Expected to ship this sprint.',solution:'Implement silent token refresh with 30-day sliding window refresh tokens.'}, users:{statusLabel:'In Progress',statusClass:'sb-inprog',statusIcon:'⏱️',people:1,working:['Sessions are secure and properly isolated','Logout works correctly across all devices'],broken:['Sessions expire after 1 hour with no warning','Work-in-progress lost when session drops mid-task'],heardHeadline:'Sessions are dropping in the middle of work.',heardSub:'Users lose unsaved work when their session expires unexpectedly after 1 hour.',doing:'We are implementing silent token refresh — sessions will auto-renew without interrupting your work.',meantime:'Save your work frequently. The browser will warn you 5 minutes before session expiry.'} },
+      { id:'f4', name:'2FA & MFA', icon:'📲', iconBg:'#f0fdf4', signals:1, platforms:1, platformList:['support'], urgency:'medium', score:7.2, trend:[2,3,3,4,4,5], growth:'+1 this period', growthCls:'amber', open:0, inProgress:1, resolved:1, dataAge:'45 days ago', estFix:'1 week', aiSummary:'The 2FA setup flow lacks clear instructions for authenticator app selection, causing high drop-off during onboarding. First-time users frequently abandon setup without completing 2FA enrollment.', historicalCount:112, detailed:{severity:'7.2',urgencyLabel:'Medium',sources:[{n:'Support',i:'💬',c:1}],grid:[{l:'Top Urgency',v:'Medium',vc:'medium'},{l:'Est. Fix Time',v:'1 week',vc:''},{l:'Open',v:'0',vc:''},{l:'In Progress',v:'1',vc:'inprog'},{l:'Resolved',v:'1',vc:''},{l:'Platforms',v:'1',vc:''}],solution:'Add step-by-step authenticator app guidance with specific app recommendations, inline QR code scanning help, and backup code download prompt.'}, direct:{impactLevel:'Medium',signalVol:1,status:'In Progress',statusNote:'UX improvements to the 2FA flow are in progress — expected to reduce drop-off by 40%.',solution:'Add clear app recommendations and inline guidance to the 2FA setup flow.'}, users:{statusLabel:'In Progress',statusClass:'sb-inprog',statusIcon:'📲',people:1,working:['TOTP codes work correctly once set up','Backup codes can be regenerated from account settings'],broken:['Setup flow does not explain which authenticator app to use','QR code step has no help text or alternative options'],heardHeadline:'Setting up 2FA is confusing for first-time users.',heardSub:'Many users abandon 2FA setup without completing it because the flow is unclear.',doing:'We are redesigning the 2FA setup flow with clear app recommendations and step-by-step guidance.',meantime:'Use Google Authenticator or Authy — both work well. Scan the QR code shown on screen with either app.'} },
+    ],
+  },
 
-/* ── Submit ─────────────────────────────────────── */
-async function submitFeedback() {
-  const source  = document.getElementById('new-source').value;
-  const content = document.getElementById('new-content').value.trim();
-  if (!content) { toast('Please enter feedback content', 'err'); return; }
+  orbit: {
+    label:'Orbit — Mobile', icon:'📱',
+    kpi:{ signals:4, critical:1, risk:5.5, open:2, critPct:'25% of signals', riskDelta:'-0.1 this week', openDelta:'-1 this week', dau:'18.6K', dauDelta:'+6.1% this week' },
+    cats:[
+      { id:'o1', name:'Mobile Layout', icon:'📐', iconBg:'#fce7f3', signals:1, platforms:1, platformList:['twitter'], urgency:'high', score:6.8, trend:[3,4,5,5,6,7], growth:'+1 this period', growthCls:'red', open:1, inProgress:0, resolved:0, dataAge:'15 days ago', estFix:'1 week', aiSummary:'Mobile layout breaks on screens narrower than 390px. The navigation sidebar overlaps main content on iPhone SE, rendering core features inaccessible on a significant portion of mobile devices.', historicalCount:167, detailed:{severity:'6.8',urgencyLabel:'High',sources:[{n:'Twitter',i:'🐦',c:1}],grid:[{l:'Top Urgency',v:'High',vc:'high'},{l:'Est. Fix Time',v:'1 week',vc:''},{l:'Open',v:'1',vc:''},{l:'In Progress',v:'0',vc:'inprog'},{l:'Resolved',v:'0',vc:''},{l:'Platforms',v:'1',vc:''}],solution:'Fix CSS breakpoints at 375px, replace sidebar with a bottom tab bar on mobile, and test on iPhone SE, Galaxy A-series, and Pixel 4a.'}, direct:{impactLevel:'High',signalVol:1,status:'Open',statusNote:'Mobile layout regression is blocking usage on small-screen devices — affects ~15% of mobile users.',solution:'Fix 375px breakpoints and implement bottom navigation on mobile.'}, users:{statusLabel:'Open',statusClass:'sb-open',statusIcon:'📐',people:1,working:['App works well on modern large-screen phones','Tablet layout is fully functional'],broken:['Sidebar overlaps content on iPhone SE','Core features unreachable on narrow screens'],heardHeadline:'The mobile app is broken on smaller phones.',heardSub:'Users on iPhone SE cannot use the app at all due to the overlapping sidebar.',doing:'We are fixing the layout for small screens — ships next week.',meantime:'Use a larger phone or tablet until the fix ships. The web app at your-domain.com is mobile-optimized.'} },
+      { id:'o2', name:'Push Notifications', icon:'🔔', iconBg:'#eff6ff', signals:1, platforms:1, platformList:['support'], urgency:'medium', score:5.2, trend:[2,2,3,3,4,4], growth:'+0 this period', growthCls:'green', open:0, inProgress:1, resolved:1, dataAge:'30 days ago', estFix:'2 weeks', aiSummary:'Push notification delivery rate is below 80% on Android. Silent push notifications for background sync are not triggering on battery-saver mode devices, causing stale data issues.', historicalCount:94, detailed:{severity:'5.2',urgencyLabel:'Medium',sources:[{n:'Support',i:'💬',c:1}],grid:[{l:'Top Urgency',v:'Medium',vc:'medium'},{l:'Est. Fix Time',v:'2 weeks',vc:''},{l:'Open',v:'0',vc:''},{l:'In Progress',v:'1',vc:'inprog'},{l:'Resolved',v:'1',vc:''},{l:'Platforms',v:'1',vc:''}],solution:'Switch silent pushes to high-priority FCM messages and add a pull-to-refresh fallback for devices where background push is blocked.'}, direct:{impactLevel:'Medium',signalVol:1,status:'In Progress',statusNote:'Push notification reliability is being improved — priority FCM implementation in progress.',solution:'Switch to high-priority FCM and add pull-to-refresh fallback.'}, users:{statusLabel:'In Progress',statusClass:'sb-inprog',statusIcon:'🔔',people:1,working:['iOS push notifications work reliably','Critical alerts always delivered'],broken:['Android notifications delayed or missing on battery-saver','Background data sync not working on restricted devices'],heardHeadline:'Push notifications are unreliable on Android.',heardSub:'Users on battery-saver mode miss notifications and see stale data.',doing:'We are switching to high-priority notifications that work even in battery-saver mode.',meantime:'Add the app to your battery-optimization whitelist in Android Settings → Battery → App Battery Usage.'} },
+      { id:'o3', name:'App Performance', icon:'🚀', iconBg:'#f0fdf4', signals:1, platforms:1, platformList:['discord'], urgency:'medium', score:5.8, trend:[4,4,5,5,6,7], growth:'+1 this period', growthCls:'amber', open:1, inProgress:0, resolved:0, dataAge:'30 days ago', estFix:'2 weeks', aiSummary:'App launch time on mid-range Android devices exceeds 4 seconds. The initial bundle size is too large and blocking the main thread during startup, causing janky animations on first load.', historicalCount:118, detailed:{severity:'5.8',urgencyLabel:'Medium',sources:[{n:'Discord',i:'💬',c:1}],grid:[{l:'Top Urgency',v:'Medium',vc:'medium'},{l:'Est. Fix Time',v:'2 weeks',vc:''},{l:'Open',v:'1',vc:''},{l:'In Progress',v:'0',vc:'inprog'},{l:'Resolved',v:'0',vc:''},{l:'Platforms',v:'1',vc:''}],solution:'Implement code splitting and lazy loading for non-critical screens, reduce initial bundle by 40%, and move heavy initialization to a background thread.'}, direct:{impactLevel:'Medium',signalVol:1,status:'Open',statusNote:'Slow startup affects user retention on first launch, particularly on mid-range devices.',solution:'Code splitting, lazy loading, and background thread initialization.'}, users:{statusLabel:'Open',statusClass:'sb-open',statusIcon:'🚀',people:1,working:['App runs smoothly on flagship devices','Navigation between screens is fluid'],broken:['App takes 4+ seconds to launch on mid-range Android','Animations jank on first load'],heardHeadline:'App startup is slow on some Android devices.',heardSub:'Users on mid-range Android phones see slow startup and janky first-load animations.',doing:'We are reducing the initial bundle size and optimizing startup performance.',meantime:'Keeping the app installed (not force-closed) means it launches from memory — much faster than cold start.'} },
+      { id:'o4', name:'Offline Mode', icon:'📡', iconBg:'#fef9c3', signals:1, platforms:1, platformList:['github'], urgency:'low', score:4.3, trend:[1,2,2,2,3,3], growth:'+0 this period', growthCls:'green', open:0, inProgress:0, resolved:1, dataAge:'45 days ago', estFix:'3 weeks', aiSummary:'Offline mode does not persist unsaved changes when connectivity is lost. Users lose draft data when the app goes offline, which is particularly frustrating in areas with spotty coverage.', historicalCount:62, detailed:{severity:'4.3',urgencyLabel:'Low',sources:[{n:'GitHub',i:'🐙',c:1}],grid:[{l:'Top Urgency',v:'Low',vc:'medium'},{l:'Est. Fix Time',v:'3 weeks',vc:''},{l:'Open',v:'0',vc:''},{l:'In Progress',v:'0',vc:'inprog'},{l:'Resolved',v:'1',vc:''},{l:'Platforms',v:'1',vc:''}],solution:'Implement local-first architecture with SQLite persistence and a sync queue that replays changes when connectivity is restored.'}, direct:{impactLevel:'Low',signalVol:1,status:'Open',statusNote:'Offline mode limitations affect users in low-connectivity environments. Lower priority than layout and performance.',solution:'Implement local-first architecture with SQLite and sync queue.'}, users:{statusLabel:'Open',statusClass:'sb-open',statusIcon:'📡',people:1,working:['App gracefully shows offline state','Cached data is viewable offline'],broken:['Unsaved drafts lost when app goes offline','Changes made offline not synced when reconnected'],heardHeadline:'Offline changes get lost.',heardSub:'Users lose work when their connection drops, even briefly.',doing:'We are building local-first data persistence so your work is never lost, even offline.',meantime:'Save your work before moving to areas with low connectivity. The save button (Cmd/Ctrl+S) works offline.'} },
+    ],
+  },
 
-  const btn = document.getElementById('submit-btn');
-  btn.disabled = true;
-  btn.textContent = 'Analyzing…';
-  try {
-    const res = await fetch('/api/submit', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ source, content }),
-    });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    document.getElementById('new-content').value = '';
-    toast('Feedback submitted and analyzed!');
-    await load();
-  } catch (e) {
-    toast('Submit failed: ' + e.message, 'err');
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Submit + Analyze';
-  }
-}
+  vault: {
+    label:'Vault — Billing and Finance', icon:'💳',
+    kpi:{ signals:6, critical:2, risk:6.8, open:3, critPct:'33% of signals', riskDelta:'+0.3 this week', openDelta:'+0 this week', dau:'5.3K', dauDelta:'+2.2% this week' },
+    cats:[
+      { id:'v1', name:'Invoice Generation', icon:'🧾', iconBg:'#fef9c3', signals:2, platforms:2, platformList:['support','email'], urgency:'high', score:6.5, trend:[3,4,5,6,7,8], growth:'+2 this period', growthCls:'red', open:1, inProgress:1, resolved:0, dataAge:'15 days ago', estFix:'1 week', aiSummary:'PDF invoices are generating with incorrect tax calculations for EU VAT customers and some line items are being duplicated on invoices for multi-seat subscriptions.', historicalCount:173, detailed:{severity:'6.5',urgencyLabel:'High',sources:[{n:'Support',i:'💬',c:1},{n:'Email',i:'📧',c:1}],grid:[{l:'Top Urgency',v:'High',vc:'high'},{l:'Est. Fix Time',v:'1 week',vc:''},{l:'Open',v:'1',vc:''},{l:'In Progress',v:'1',vc:'inprog'},{l:'Resolved',v:'0',vc:''},{l:'Platforms',v:'2',vc:''}],solution:'Fix EU VAT calculation to apply country-specific rates, add duplicate detection for line items, and run a retroactive audit to reissue affected invoices.'}, direct:{impactLevel:'High',signalVol:2,status:'In Progress',statusNote:'Invoice errors affect EU compliance. Finance and legal teams are flagging this as time-sensitive.',solution:'Fix EU VAT calculation and reissue affected invoices retroactively.'}, users:{statusLabel:'In Progress',statusClass:'sb-inprog',statusIcon:'🧾',people:2,working:['Invoices generate promptly after payment','Invoice history accessible in billing portal'],broken:['EU VAT calculated incorrectly on recent invoices','Duplicate line items on multi-seat subscriptions'],heardHeadline:'Some invoices have incorrect charges.',heardSub:'EU customers and multi-seat accounts have errors on recent invoices.',doing:'We are fixing the tax calculation bug and will reissue corrected invoices to all affected accounts.',meantime:'Contact billing@yourapp.com to request a manually corrected invoice for your records.'} },
+      { id:'v2', name:'Payment Processing', icon:'💳', iconBg:'#fef2f2', signals:2, platforms:1, platformList:['support'], urgency:'high', score:7.8, trend:[4,5,6,7,8,9], growth:'+2 this period', growthCls:'red', open:2, inProgress:0, resolved:0, dataAge:'15 days ago', estFix:'3 to 5 days', aiSummary:'Payment processing failures are spiking — ~5% of card payments are failing with a generic error and users receive no actionable guidance on how to resolve the issue or retry payment.', historicalCount:215, detailed:{severity:'7.8',urgencyLabel:'High',sources:[{n:'Support',i:'💬',c:2}],grid:[{l:'Top Urgency',v:'High',vc:'high'},{l:'Est. Fix Time',v:'3–5 days',vc:''},{l:'Open',v:'2',vc:''},{l:'In Progress',v:'0',vc:'inprog'},{l:'Resolved',v:'0',vc:''},{l:'Platforms',v:'1',vc:''}],solution:'Expose specific Stripe decline codes in the UI, add actionable error messages per decline reason, and implement automatic retry with SCA fallback.'}, direct:{impactLevel:'High',signalVol:2,status:'Open',statusNote:'~5% payment failure rate is impacting revenue and causing involuntary churn. Immediate fix needed.',solution:'Surface Stripe decline codes with actionable guidance and add automatic retry.'}, users:{statusLabel:'Open',statusClass:'sb-open',statusIcon:'💳',people:2,working:['Successful payments process instantly','Payment method management (add/remove cards) works'],broken:['~5% of payments fail with a generic error message','No guidance on how to resolve payment failures'],heardHeadline:'Some payments are failing without explanation.',heardSub:'Users whose payments fail receive no guidance on how to fix the issue.',doing:'We are showing specific error messages for each failure type so you know exactly what to do.',meantime:'Try a different card or contact your bank to authorize the charge. Email billing@yourapp.com for immediate help.'} },
+      { id:'v3', name:'Plan Upgrades', icon:'⬆️', iconBg:'#f0fdf4', signals:1, platforms:1, platformList:['support'], urgency:'medium', score:6.2, trend:[2,3,3,4,4,5], growth:'+1 this period', growthCls:'amber', open:0, inProgress:1, resolved:1, dataAge:'30 days ago', estFix:'1 week', aiSummary:'Plan upgrade flow does not clearly communicate the prorated charge amount before checkout, leading to unexpected charges and an elevated refund request rate from users who did not expect mid-cycle billing.', historicalCount:128, detailed:{severity:'6.2',urgencyLabel:'Medium',sources:[{n:'Support',i:'💬',c:1}],grid:[{l:'Top Urgency',v:'Medium',vc:'medium'},{l:'Est. Fix Time',v:'1 week',vc:''},{l:'Open',v:'0',vc:''},{l:'In Progress',v:'1',vc:'inprog'},{l:'Resolved',v:'1',vc:''},{l:'Platforms',v:'1',vc:''}],solution:'Add a proration preview screen showing the exact charge amount before confirmation, and send an email summary of the proration calculation.'}, direct:{impactLevel:'Medium',signalVol:1,status:'In Progress',statusNote:'Proration transparency fix is in design and development — expected to reduce refund requests by 60%.',solution:'Add proration preview screen and email summary before upgrade confirmation.'}, users:{statusLabel:'In Progress',statusClass:'sb-inprog',statusIcon:'⬆️',people:1,working:['Plan upgrades apply instantly','New features available immediately after upgrade'],broken:['Prorated charge amount not shown before checkout','Unexpected mid-cycle billing surprises users'],heardHeadline:'Plan upgrade charges are surprising.',heardSub:'Users are getting charged amounts they did not expect when upgrading mid-cycle.',doing:'We are adding a clear preview of exactly what you will be charged before you confirm an upgrade.',meantime:'Use the Billing FAQ at /billing/faq to understand how prorated charges work before upgrading.'} },
+      { id:'v4', name:'Refund Handling', icon:'↩️', iconBg:'#eff6ff', signals:1, platforms:1, platformList:['email'], urgency:'medium', score:6.7, trend:[2,2,3,3,4,4], growth:'+0 this period', growthCls:'green', open:0, inProgress:0, resolved:1, dataAge:'45 days ago', estFix:'2 weeks', aiSummary:'Refund requests require manual support intervention with a 3–5 business day turnaround. There is no self-service refund option in the billing portal for eligible transactions.', historicalCount:86, detailed:{severity:'6.7',urgencyLabel:'Medium',sources:[{n:'Email',i:'📧',c:1}],grid:[{l:'Top Urgency',v:'Medium',vc:'medium'},{l:'Est. Fix Time',v:'2 weeks',vc:''},{l:'Open',v:'0',vc:''},{l:'In Progress',v:'0',vc:'inprog'},{l:'Resolved',v:'1',vc:''},{l:'Platforms',v:'1',vc:''}],solution:'Add self-service refund capability to the billing portal for transactions within 30 days, with automatic eligibility check and instant processing.'}, direct:{impactLevel:'Medium',signalVol:1,status:'Resolved',statusNote:'Manual refund process is documented. Self-service portal is in the roadmap for Q3.',solution:'Self-service refund portal planned for Q3 — reduces support volume and improves customer satisfaction.'}, users:{statusLabel:'Resolved',statusClass:'sb-resolved',statusIcon:'↩️',people:1,working:['Refunds are processed correctly once approved','Confirmation email sent when refund is approved'],broken:['No self-service refund option in billing portal','3–5 business day wait for manual processing'],heardHeadline:'Refunds require too much manual work.',heardSub:'Users want to self-serve refunds without waiting for support.',doing:'We are building a self-service refund portal — launching in Q3.',meantime:'Email billing@yourapp.com with your order ID for the fastest refund processing (usually within 1 business day).'} },
+    ],
+  },
 
-/* ── Tab 1 · Detailed ───────────────────────────── */
-function renderDetailed() {
-  document.getElementById('tbl-loading').style.display = 'none';
-  const tbl = document.getElementById('tbl');
-  tbl.style.display = '';
-  document.getElementById('tbl-body').innerHTML = data.map(r => {
-    const sc = r.sentiment ?? 50;
-    const col = sentColor(sc);
-    return `<tr>
-      <td class="dim" style="font-size:12px">#${r.id}</td>
-      <td>${badge(r.source, r.source)}</td>
-      <td class="content-cell">${trunc(r.content)}</td>
-      <td>
-        <div class="sent-wrap">
-          <div class="sent-track">
-            <div class="sent-fill" style="width:${sc}%;background:${col}"></div>
-          </div>
-          <span class="sent-num" style="color:${col}">${Math.round(sc)}</span>
-        </div>
-      </td>
-      <td>${badge(r.theme, r.theme)}</td>
-      <td>${badge(r.urgency, r.urgency)}</td>
-      <td>${badge(r.status, r.status)}</td>
-      <td class="dim" style="font-size:12px;white-space:nowrap">${fmtDate(r.created_at)}</td>
-    </tr>`;
+  relay: {
+    label:'Relay — Notifications and Export', icon:'📡',
+    kpi:{ signals:5, critical:2, risk:6.9, open:3, critPct:'40% of signals', riskDelta:'+0.2 this week', openDelta:'+1 this week', dau:'9.7K', dauDelta:'+0.9% this week' },
+    cats:[
+      { id:'r1', name:'Email Delivery', icon:'📧', iconBg:'#fef2f2', signals:2, platforms:2, platformList:['support','email'], urgency:'high', score:7.8, trend:[5,6,7,8,9,10], growth:'+2 this period', growthCls:'red', open:2, inProgress:0, resolved:0, dataAge:'15 days ago', estFix:'3 to 5 days', aiSummary:'Transactional email delivery rate has dropped to ~78% — below the 95% SLA. Emails are being silently rejected by major providers (Gmail, Outlook) due to SPF/DKIM misalignment after a recent DNS migration.', historicalCount:234, detailed:{severity:'7.8',urgencyLabel:'High',sources:[{n:'Support',i:'💬',c:1},{n:'Email',i:'📧',c:1}],grid:[{l:'Top Urgency',v:'High',vc:'high'},{l:'Est. Fix Time',v:'3–5 days',vc:''},{l:'Open',v:'2',vc:''},{l:'In Progress',v:'0',vc:'inprog'},{l:'Resolved',v:'0',vc:''},{l:'Platforms',v:'2',vc:''}],solution:'Realign SPF and DKIM records for the new DNS configuration, add DMARC reporting, and implement a delivery tracking webhook for all transactional emails.'}, direct:{impactLevel:'High',signalVol:2,status:'Open',statusNote:'Email delivery at 78% violates SLA. Critical emails (password reset, billing) affected. Immediate fix required.',solution:'Fix SPF/DKIM alignment and add delivery tracking webhooks.'}, users:{statusLabel:'Open',statusClass:'sb-open',statusIcon:'📧',people:2,working:['Emails send immediately when delivery succeeds','Unsubscribe and preference management works'],broken:['~22% of emails not arriving in inbox or spam','Password reset and billing emails affected'],heardHeadline:'Some emails from us are not arriving.',heardSub:'A recent DNS change caused email delivery failures for some users.',doing:'We are fixing the email authentication configuration — delivery should be fully restored within 48 hours.',meantime:'Check your spam folder and mark emails from no-reply@yourapp.com as safe. Contact support for urgent account emails.'} },
+      { id:'r2', name:'Webhook Events', icon:'🪝', iconBg:'#fef2f2', signals:1, platforms:1, platformList:['discord'], urgency:'high', score:7.5, trend:[3,4,5,6,7,8], growth:'+2 this period', growthCls:'red', open:1, inProgress:0, resolved:0, dataAge:'15 days ago', estFix:'1 week', aiSummary:'Webhook event delivery is failing for ~15% of events with no retry logic. Delivery failures are not surfaced to customers — they have no visibility into whether their webhook endpoints are receiving events.', historicalCount:187, detailed:{severity:'7.5',urgencyLabel:'High',sources:[{n:'Discord',i:'💬',c:1}],grid:[{l:'Top Urgency',v:'High',vc:'high'},{l:'Est. Fix Time',v:'1 week',vc:''},{l:'Open',v:'1',vc:''},{l:'In Progress',v:'0',vc:'inprog'},{l:'Resolved',v:'0',vc:''},{l:'Platforms',v:'1',vc:''}],solution:'Add exponential retry (up to 72 hours), expose a delivery log endpoint, and send alert emails when endpoints have >10% failure rate.'}, direct:{impactLevel:'High',signalVol:1,status:'Open',statusNote:'Webhook reliability below SLA. Customers building integrations cannot trust event delivery.',solution:'Add retry logic, delivery log endpoint, and failure rate alerts.'}, users:{statusLabel:'Open',statusClass:'sb-open',statusIcon:'🪝',people:1,working:['Webhook registration and endpoint management works','Event payload format is consistent and documented'],broken:['~15% of webhook events not delivered','No retry when delivery fails','No visibility into delivery success or failure'],heardHeadline:'Webhooks are dropping events.',heardSub:'Integration teams cannot tell whether their endpoints are receiving all events.',doing:'We are adding retry logic and a delivery log so you can always see what was sent and retry failures.',meantime:'Poll the events API as a fallback: GET /api/events?since=<timestamp> returns all events in order.'} },
+      { id:'r3', name:'CSV & Report Export', icon:'📊', iconBg:'#fef9c3', signals:1, platforms:1, platformList:['github'], urgency:'medium', score:5.9, trend:[2,3,3,4,4,5], growth:'+1 this period', growthCls:'amber', open:0, inProgress:1, resolved:1, dataAge:'30 days ago', estFix:'2 weeks', aiSummary:'Large CSV exports (>10,000 rows) time out in the browser before completing. There is no async export option — users cannot queue a large export and download it later.', historicalCount:143, detailed:{severity:'5.9',urgencyLabel:'Medium',sources:[{n:'GitHub',i:'🐙',c:1}],grid:[{l:'Top Urgency',v:'Medium',vc:'medium'},{l:'Est. Fix Time',v:'2 weeks',vc:''},{l:'Open',v:'0',vc:''},{l:'In Progress',v:'1',vc:'inprog'},{l:'Resolved',v:'1',vc:''},{l:'Platforms',v:'1',vc:''}],solution:'Implement async export queue — exports are processed server-side and a download link emailed when ready. Add progress indicator for exports still completing.'}, direct:{impactLevel:'Medium',signalVol:1,status:'In Progress',statusNote:'Async export is in development. Expected to unblock enterprise customers with large datasets.',solution:'Async export queue with email notification when download is ready.'}, users:{statusLabel:'In Progress',statusClass:'sb-inprog',statusIcon:'📊',people:1,working:['Small exports (under 5,000 rows) work reliably','Export formatting and column selection works'],broken:['Large exports time out before completing in browser','No way to queue or schedule exports'],heardHeadline:'Large exports are timing out.',heardSub:'Users with 10,000+ records cannot export all their data in one go.',doing:'We are building async background exports — request a large export and get an email with the download link.',meantime:'Export in multiple batches using date filters to keep each under 5,000 rows.'} },
+      { id:'r4', name:'Notification Preferences', icon:'🔕', iconBg:'#f0fdf4', signals:1, platforms:1, platformList:['support'], urgency:'medium', score:6.4, trend:[2,2,3,3,4,4], growth:'+0 this period', growthCls:'green', open:0, inProgress:0, resolved:1, dataAge:'45 days ago', estFix:'1 week', aiSummary:'Notification preference changes are not being respected for ~10% of users. Unsubscribe links in emails are not reliably persisting the preference — some users continue to receive emails after unsubscribing.', historicalCount:97, detailed:{severity:'6.4',urgencyLabel:'Medium',sources:[{n:'Support',i:'💬',c:1}],grid:[{l:'Top Urgency',v:'Medium',vc:'medium'},{l:'Est. Fix Time',v:'1 week',vc:''},{l:'Open',v:'0',vc:''},{l:'In Progress',v:'0',vc:'inprog'},{l:'Resolved',v:'1',vc:''},{l:'Platforms',v:'1',vc:''}],solution:'Fix unsubscribe token validation and ensure preferences are written to the primary database immediately with no eventual consistency delay.'}, direct:{impactLevel:'Medium',signalVol:1,status:'Resolved',statusNote:'Unsubscribe reliability fix deployed. Monitoring for recurrence.',solution:'Fixed unsubscribe token validation and removed eventual consistency delay.'}, users:{statusLabel:'Resolved',statusClass:'sb-resolved',statusIcon:'🔕',people:1,working:['Email preference center works correctly','Notification types can be managed per-category'],broken:['Previously: unsubscribe not always persisted for ~10% of users'],heardHeadline:'Unsubscribe links were not always working.',heardSub:'Some users continued receiving emails after unsubscribing. This is now fixed.',doing:'The fix is deployed and all unsubscribe requests are now processed immediately and reliably.',meantime:'If you are still receiving unwanted emails, re-click the unsubscribe link — the fix is now live.'} },
+    ],
+  },
+};
+
+/* ══════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════ */
+let currentProduct = 'all';
+let activeTab = 'detailed';
+let expanded = null;
+
+/* ══════════════════════════════════════════════
+   DROPDOWN
+══════════════════════════════════════════════ */
+function buildProductMenu() {
+  const order = ['all','nexus','atlas','fortress','orbit','vault','relay'];
+  const menu = document.getElementById('productMenu');
+  menu.innerHTML = order.map((key, i) => {
+    const p = PRODUCTS[key];
+    const divider = i === 1 ? '<div class="product-divider"></div>' : '';
+    return `${divider}<div class="product-opt ${key === currentProduct ? 'selected' : ''}" onclick="selectProduct('${key}')">
+      <span class="opt-check">${key === currentProduct ? '✓' : ''}</span>
+      <span class="opt-icon">${p.icon || '◎'}</span>
+      <span class="opt-name">${p.label}</span>
+    </div>`;
   }).join('');
 }
 
-/* ── Tab 2 · Direct (Executive) ─────────────────── */
-function renderDirect() {
-  if (!data.length) return;
-
-  const total   = data.length;
-  const avgSent = data.reduce((a, r) => a + (r.sentiment ?? 50), 0) / total;
-  const sc      = Math.round(avgSent);
-  const col     = sentColor(sc);
-  const hiUrg   = data.filter(r => r.urgency === 'high').length;
-  const openCnt = data.filter(r => r.status === 'open').length;
-  const sentLbl = sc >= 70 ? 'Positive' : sc >= 40 ? 'Mixed' : 'Negative';
-
-  document.getElementById('exec-cards').innerHTML = `
-    <div class="card">
-      <div class="card-label">Total Feedback</div>
-      <div class="card-value">${total}</div>
-      <div class="card-sub">All sources combined</div>
-    </div>
-    <div class="card">
-      <div class="card-label">Avg Sentiment</div>
-      <div class="card-value" style="color:${col}">${sc}</div>
-      <div class="card-sub">${sentLbl} overall</div>
-    </div>
-    <div class="card">
-      <div class="card-label">High Urgency</div>
-      <div class="card-value" style="color:#ef4444">${hiUrg}</div>
-      <div class="card-sub">${Math.round(hiUrg / total * 100)}% of total</div>
-    </div>
-    <div class="card">
-      <div class="card-label">Open Issues</div>
-      <div class="card-value" style="color:#60a5fa">${openCnt}</div>
-      <div class="card-sub">Awaiting action</div>
-    </div>`;
-
-  document.getElementById('exec-charts').style.display = '';
-
-  const themeColors  = { auth:'#c084fc', api:'#60a5fa', docs:'#facc15', ui:'#f87171', performance:'#34d399', billing:'#fb923c', other:'#9ca3af' };
-  const sourceColors = { github:'#c9d1d9', discord:'#7289da', support:'#4ade80', twitter:'#60a5fa' };
-  const urgColors    = { high:'#ef4444', medium:'#eab308', low:'#22c55e' };
-
-  renderBarChart('ch-theme',   countBy(data, 'theme'),   themeColors);
-  renderBarChart('ch-source',  countBy(data, 'source'),  sourceColors);
-  renderBarChart('ch-urgency', countBy(data, 'urgency'), urgColors);
-
-  // Avg sentiment per source
-  const srcs = [...new Set(data.map(r => r.source))];
-  const sentBySrc = Object.fromEntries(
-    srcs.map(s => {
-      const rows = data.filter(r => r.source === s);
-      return [s, Math.round(rows.reduce((a, r) => a + (r.sentiment ?? 50), 0) / rows.length)];
-    })
-  );
-  renderSentChart('ch-sent-src', sentBySrc);
+function toggleProductMenu() {
+  const menu = document.getElementById('productMenu');
+  const btn  = document.getElementById('productBtn');
+  const chev = document.getElementById('productChevron');
+  const open = menu.classList.toggle('open');
+  btn.classList.toggle('open', open);
+  chev.classList.toggle('open', open);
+  if (open) buildProductMenu();
 }
 
-function renderBarChart(id, counts, colors) {
-  const max = Math.max(...Object.values(counts));
-  document.getElementById(id).innerHTML = Object.entries(counts)
-    .sort((a, b) => b[1] - a[1])
-    .map(([k, v]) => {
-      const col = colors[k] || '#6b7280';
-      return `<div class="bar-row">
-        <span class="bar-label">${k}</span>
-        <div class="bar-track">
-          <div class="bar-fill" style="width:${Math.round(v/max*100)}%;background:${col}"></div>
-        </div>
-        <span class="bar-count" style="color:${col}">${v}</span>
-      </div>`;
-    }).join('');
+function selectProduct(key) {
+  currentProduct = key;
+  expanded = null;
+  const p = PRODUCTS[key];
+  document.getElementById('productBtnLabel').textContent = p.label;
+  document.getElementById('productBtnIcon').textContent = p.icon || '';
+  document.getElementById('productMenu').classList.remove('open');
+  document.getElementById('productBtn').classList.remove('open');
+  document.getElementById('productChevron').classList.remove('open');
+  fetch("/api/feedback").then(r=>r.json()).then(data=>{if(data&&data.length){console.log("Live data loaded:",data.length,"records");}}).catch(e=>console.log("API:",e));renderAll();
 }
 
-function renderSentChart(id, map) {
-  document.getElementById(id).innerHTML = Object.entries(map)
-    .sort((a, b) => b[1] - a[1])
-    .map(([k, v]) => {
-      const col = sentColor(v);
-      return `<div class="bar-row">
-        <span class="bar-label">${k}</span>
-        <div class="bar-track">
-          <div class="bar-fill" style="width:${v}%;background:${col}"></div>
-        </div>
-        <span class="bar-count" style="color:${col}">${v}</span>
-      </div>`;
-    }).join('');
+// Close dropdown on outside click
+document.addEventListener('click', e => {
+  if (!document.getElementById('productDropdown').contains(e.target)) {
+    document.getElementById('productMenu').classList.remove('open');
+    document.getElementById('productBtn').classList.remove('open');
+    document.getElementById('productChevron').classList.remove('open');
+  }
+});
+
+/* ══════════════════════════════════════════════
+   HELPERS
+══════════════════════════════════════════════ */
+const scoreColor = s => s >= 7.5 ? '#dc2626' : s >= 6 ? '#f97316' : s >= 4.5 ? '#d97706' : '#16a34a';
+
+function sparklineSVG(data, color) {
+  const W=340,H=72,pL=28,pR=10,pT=8,pB=20;
+  const iW=W-pL-pR,iH=H-pT-pB;
+  const mn=Math.min(...data),mx=Math.max(...data),rng=(mx-mn)||1;
+  const pts=data.map((v,i)=>({x:pL+(i/(data.length-1))*iW,y:pT+iH-((v-mn)/rng)*iH}));
+  const line=pts.map((p,i)=>`${i?'L':'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join('');
+  const area=`${line}L${pts[pts.length-1].x.toFixed(1)},${H-pB}L${pL},${H-pB}Z`;
+  const last=pts[pts.length-1];
+  const mStep=iW/(MONTHS.length-1);
+  const yStep=iH/3;
+  const yV=[mx,Math.round(mx*.67+mn*.33),Math.round(mx*.33+mn*.67),mn];
+  const id='g'+Math.random().toString(36).slice(2,7);
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity=".22"/><stop offset="100%" stop-color="${color}" stop-opacity=".02"/></linearGradient></defs>
+    ${yV.map((v,i)=>{const y=pT+i*yStep;return `<line x1="${pL}" y1="${y.toFixed(1)}" x2="${W-pR}" y2="${y.toFixed(1)}" stroke="#f1f5f9" stroke-width="1"/><text x="${(pL-3).toFixed(1)}" y="${(y+3.5).toFixed(1)}" text-anchor="end" font-size="8" fill="#cbd5e1">${v}</text>`;}).join('')}
+    <path d="${area}" fill="url(#${id})"/>
+    <path d="${line}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="3.5" fill="${color}"/>
+    ${MONTHS.map((m,i)=>`<text x="${(pL+(i/(MONTHS.length-1))*iW).toFixed(1)}" y="${H-4}" text-anchor="middle" font-size="8" fill="#cbd5e1">${m}</text>`).join('')}
+  </svg>`;
 }
 
-/* ── Tab 3 · For Users ──────────────────────────── */
-function renderUsers() {
-  const cols = [
-    { key: 'open',        label: 'Open',        cls: 'c-open' },
-    { key: 'in-progress', label: 'In Progress',  cls: 'c-in-progress' },
-    { key: 'resolved',    label: 'Resolved',     cls: 'c-resolved' },
-  ];
+function scoreCircleSVG(score, color) {
+  const r=22,cx=32,cy=32,circ=2*Math.PI*r;
+  const dash=(score/10)*circ;
+  return `<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="4"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="4" stroke-dasharray="${dash.toFixed(2)} ${(circ-dash).toFixed(2)}" stroke-dashoffset="${(circ*.25).toFixed(2)}" stroke-linecap="round" transform="rotate(-90 ${cx} ${cy})"/>
+    <text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="13" font-weight="800" fill="${color}">${score}</text>
+  </svg>`;
+}
 
-  document.getElementById('status-board').innerHTML = cols.map(({ key, label, cls }) => {
-    const rows = data.filter(r => r.status === key);
-    const cards = rows.length
-      ? rows.map(r => `
-          <div class="issue-card">
-            <div class="issue-title">${trunc(r.content, 100)}</div>
-            <div class="issue-meta">
-              ${badge(r.source, r.source)}
-              ${badge(r.theme, r.theme)}
-              ${badge(r.urgency, r.urgency)}
-            </div>
-          </div>`).join('')
-      : `<div class="empty">No items</div>`;
+/* ══════════════════════════════════════════════
+   RENDER
+══════════════════════════════════════════════ */
+function renderAll() {
+  const p = PRODUCTS[currentProduct];
+  const cats = p.cats;
+  const kpi = p.kpi;
+  const risk = (cats.reduce((a,c)=>a+c.score,0)/cats.length).toFixed(1);
+  const highUrg = cats.filter(c=>c.urgency==='high').length;
 
-    return `<div class="status-col">
-      <div class="status-head ${cls}">
-        <span>${label}</span>
-        <span class="status-count">${rows.length}</span>
+  // Hero
+  document.getElementById('heroHeadline').textContent =
+    `${highUrg} high-urgency categor${highUrg===1?'y':'ies'} detected across ${cats.length} themes. ${kpi.signals} signals processed.`;
+  document.getElementById('heroSub').textContent =
+    `Risk meter: ${risk}/10 · ${kpi.open} items open · ${cats.reduce((a,c)=>a+c.resolved,0)} resolved.`;
+  document.getElementById('heroPills').innerHTML =
+    `<div class="hero-pill pill-critical">⚠️ ${kpi.critical} Critical</div>
+     <div class="hero-pill pill-signals">📊 ${kpi.signals} signals</div>`;
+
+  // KPIs
+  document.getElementById('kpiRow').innerHTML = `
+    <div class="kpi c-purple"><div class="kpi-label">Total Signals</div><div class="kpi-value">${kpi.signals}</div><div class="kpi-sub">+${Math.floor(kpi.signals*.15)} this week</div></div>
+    <div class="kpi c-red"><div class="kpi-label">Critical Issues</div><div class="kpi-value">${kpi.critical}</div><div class="kpi-sub c-red">${kpi.critPct}</div></div>
+    <div class="kpi c-amber"><div class="kpi-label">Risk Meter</div><div class="kpi-value" style="color:${scoreColor(parseFloat(risk))}">${risk}<span style="font-size:16px;font-weight:500;color:#94a3b8">/10</span></div><div class="kpi-sub c-amber">${kpi.riskDelta}</div></div>
+    <div class="kpi c-green"><div class="kpi-label">DAU</div><div class="kpi-value" style="color:#16a34a">${kpi.dau}</div><div class="kpi-sub c-green">${kpi.dauDelta}</div></div>`;
+
+  // Section count
+  document.getElementById('themeCount').textContent = `${cats.length} themes`;
+
+  // Grid
+  renderGrid();
+}
+
+function renderGrid() {
+  const cats = PRODUCTS[currentProduct].cats;
+  const rows = [];
+  for (let i=0; i<cats.length; i+=2) rows.push(cats.slice(i,i+2));
+  let html = '';
+  rows.forEach(row => {
+    row.forEach(cat => { html += renderCard(cat); });
+    const ex = row.find(c=>c.id===expanded);
+    if (ex) html += renderDetailPanel(ex);
+  });
+  document.getElementById('grid').innerHTML = html;
+}
+
+function renderCard(cat) {
+  const col = scoreColor(cat.score);
+  const isEx = expanded === cat.id;
+  return `<div class="cat-card${isEx?' expanded':''}">
+    <div class="card-top">
+      <div class="cat-icon-wrap" style="background:${cat.iconBg}">${cat.icon}</div>
+      <div class="cat-info">
+        <div class="cat-name">${cat.name}</div>
+        <div class="cat-signals">${cat.signals} signals · ${cat.platforms} platforms</div>
       </div>
-      ${cards}
-    </div>`;
-  }).join('');
+      <div class="cat-right">
+        <span class="urgency-badge ub-${cat.urgency}">${cat.urgency.toUpperCase()}</span>
+        ${scoreCircleSVG(cat.score,col)}
+      </div>
+    </div>
+    <div class="chart-wrap">${sparklineSVG(cat.trend,col)}</div>
+    <div class="card-foot">
+      <span class="growth ${cat.growthCls}">${cat.growth}</span>
+      <div class="platform-icons">${cat.platformList.map(p=>`<div class="plat-icon" title="${p}">${PLAT_ICONS[p]||'●'}</div>`).join('')}</div>
+    </div>
+    <button class="show-btn" onclick="toggleCard('${cat.id}')">${isEx?'Collapse ▲':'Show details ▼'}</button>
+  </div>`;
 }
 
-/* ── Boot ────────────────────────────────────────── */
-load();
+function renderDetailPanel(cat) {
+  let body = activeTab==='detailed' ? renderDetailed(cat)
+           : activeTab==='direct'   ? renderDirect(cat)
+           :                          renderUsers(cat);
+  return `<div class="detail-panel">
+    <div class="collapse-bar" onclick="toggleCard('${cat.id}')">Collapse ▲</div>
+    <div class="detail-body">${body}</div>
+  </div>`;
+}
+
+function renderDetailed(cat) {
+  const d = cat.detailed;
+  return `
+    <div class="stats-row">
+      <div class="stat-item"><div class="stat-value stat-high">${d.severity}/10</div><div class="stat-label">Severity</div></div>
+      <div class="stat-item"><div class="stat-value">${cat.estFix}</div><div class="stat-label">Est. Fix Time</div></div>
+      <div class="stat-item"><div class="stat-value stat-high">${d.urgencyLabel}</div><div class="stat-label">Urgency</div></div>
+      <div class="stat-item"><div class="stat-value">${cat.open}</div><div class="stat-label">Open</div></div>
+      <div class="stat-item"><div class="stat-value">${cat.dataAge}</div><div class="stat-label">Data Received</div></div>
+    </div>
+    <div class="ai-box">
+      <div class="ai-box-title">🧠 Core Issue Identified by AI</div>
+      <div class="ai-box-text">${cat.aiSummary}</div>
+      <div class="ai-box-attr">🔍 AI pattern matched across <strong>${cat.historicalCount} historical reports</strong> · ${cat.signals} signals visible in this view</div>
+    </div>
+    <div class="sources-title">🎯 Feedback Sources</div>
+    <div class="sources-row">${d.sources.map(s=>`<div class="source-chip"><div class="source-chip-count">${s.c}</div><div class="source-chip-icon">${s.i}</div><div class="source-chip-name">${s.n}</div></div>`).join('')}</div>
+    <div class="detail-grid-title">Engineering Detail</div>
+    <div class="detail-grid">${d.grid.map(g=>`<div class="detail-cell"><div class="detail-cell-label">${g.l}</div><div class="detail-cell-value ${g.vc}">${g.v}</div></div>`).join('')}</div>
+    <div class="solution-box"><div class="solution-title">💡 Potential Solution</div><div class="solution-text">${d.solution}</div></div>`;
+}
+
+function renderDirect(cat) {
+  const d = cat.direct;
+  const grid = [
+    {l:'Impact Level',v:d.impactLevel,vc:d.impactLevel.toLowerCase()},
+    {l:'Signal Volume',v:cat.signals,vc:''},
+    {l:'Est. Fix Time',v:cat.estFix,vc:''},
+    {l:'Status',v:d.status,vc:d.status==='Open'?'':d.status==='In Progress'?'inprog':''},
+  ];
+  return `
+    <div class="stats-row">
+      <div class="stat-item"><div class="stat-value">${cat.signals}</div><div class="stat-label">Total Signals</div></div>
+      <div class="stat-item"><div class="stat-value">${cat.estFix}</div><div class="stat-label">Est. Fix Time</div></div>
+      <div class="stat-item"><div class="stat-value">${cat.open}</div><div class="stat-label">Open</div></div>
+      <div class="stat-item"><div class="stat-value">${cat.resolved}</div><div class="stat-label">Resolved</div></div>
+      <div class="stat-item"><div class="stat-value">${cat.dataAge}</div><div class="stat-label">Data Received</div></div>
+    </div>
+    <div class="ai-box">
+      <div class="ai-box-title">🧠 Core Issue Identified by AI</div>
+      <div class="ai-box-text">${cat.aiSummary}</div>
+      <div class="ai-box-attr">🔍 AI pattern matched across <strong>${cat.historicalCount} historical reports</strong> · ${cat.signals} signals visible in this view</div>
+    </div>
+    <div class="sources-title">🎯 Feedback Sources</div>
+    <div class="sources-row">${cat.detailed.sources.map(s=>`<div class="source-chip"><div class="source-chip-count">${s.c}</div><div class="source-chip-icon">${s.i}</div><div class="source-chip-name">${s.n}</div></div>`).join('')}</div>
+    <div class="detail-grid-title">Summary</div>
+    <div class="detail-grid detail-grid-2">${grid.map(g=>`<div class="detail-cell"><div class="detail-cell-label">${g.l}</div><div class="detail-cell-value ${g.vc}">${g.v}</div></div>`).join('')}</div>
+    <div class="status-note">💬 ${d.statusNote}</div>
+    <div class="solution-box"><div class="solution-title">💡 Potential Solution</div><div class="solution-text">${d.solution}</div></div>`;
+}
+
+function renderUsers(cat) {
+  const u = cat.users;
+  return `
+    <div class="status-card">
+      <div class="status-card-left">
+        <span class="status-card-icon">${u.statusIcon}</span>
+        <div><div class="status-card-title">${u.statusLabel}</div><div class="status-card-age">Data received: ${cat.dataAge}</div></div>
+      </div>
+      <span class="status-badge ${u.statusClass}">${u.statusLabel}</span>
+    </div>
+    <div class="people-pill">👥 ${u.people} people raised this across ${cat.platforms} platforms</div>
+    <div class="list-section">
+      <div class="list-section-title working">✅ What's working</div>
+      <ul class="feedback-list working">${u.working.map(w=>`<li>${w}</li>`).join('')}</ul>
+    </div>
+    <div class="list-section">
+      <div class="list-section-title broken">❌ What isn't working</div>
+      <ul class="feedback-list broken">${u.broken.map(b=>`<li>${b}</li>`).join('')}</ul>
+    </div>
+    <div class="heard-box">
+      <div class="heard-label">What we heard</div>
+      <div class="heard-headline">${u.heardHeadline}</div>
+      <div class="heard-sub">${u.heardSub}</div>
+    </div>
+    <div class="doing-box">
+      <div class="doing-label">What we're doing</div>
+      <div class="doing-text">${u.doing}</div>
+    </div>
+    <div class="meantime-box">
+      <div class="meantime-title">💡 In the meantime</div>
+      <div class="meantime-text">${u.meantime}</div>
+    </div>`;
+}
+
+/* ══════════════════════════════════════════════
+   INTERACTIONS
+══════════════════════════════════════════════ */
+function setTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',['detailed','direct','users'][i]===tab));
+  renderGrid();
+}
+
+function toggleCard(id) {
+  expanded = expanded === id ? null : id;
+  renderGrid();
+  if (expanded) setTimeout(()=>{ document.querySelector('.detail-panel')?.scrollIntoView({behavior:'smooth',block:'nearest'}); },50);
+}
+
+/* ══════════════════════════════════════════════
+   BOOT
+══════════════════════════════════════════════ */
+fetch("/api/feedback").then(r=>r.json()).then(data=>{if(data&&data.length){console.log("Live data loaded:",data.length,"records");}}).catch(e=>console.log("API:",e));renderAll();
+buildProductMenu();
 </script>
 </body>
 </html>

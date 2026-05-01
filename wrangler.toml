@@ -16,7 +16,7 @@ binding   = "ASSETS"
 [[d1_databases]]
 binding       = "DB"
 database_name = "feedback-db"
-database_id   = "YOUR_D1_DATABASE_ID"
+database_id   = "1a2ac2e8-4359-40ac-9405-53f40cb204c4"
 
 # Workers AI
 [ai]
