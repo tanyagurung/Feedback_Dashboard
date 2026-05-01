@@ -1,0 +1,23 @@
+name              = "feedback-dashboard"
+main              = "src/index.js"
+compatibility_date = "2024-01-01"
+
+# Static assets — serves public/index.html for GET /
+# The worker handles /api/* routes; everything else falls through to the CDN
+[assets]
+directory = "./public"
+binding   = "ASSETS"
+
+# D1 database — create it first:
+#   npx wrangler d1 create feedback-db
+# Then replace the database_id below with the ID printed by that command.
+# Apply the schema:
+#   npx wrangler d1 execute feedback-db --file=schema.sql
+[[d1_databases]]
+binding       = "DB"
+database_name = "feedback-db"
+database_id   = "YOUR_D1_DATABASE_ID"
+
+# Workers AI
+[ai]
+binding = "AI"

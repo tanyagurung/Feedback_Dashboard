@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feedback Dashboard</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #0f1117;
+  --surface:  #1a1d27;
+  --surface2: #242736;
+  --border:   #2e3147;
+  --text:     #e8eaf0;
+  --dim:      #8b92a8;
+  --accent:   #6366f1;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ── Header ──────────────────────────────────── */
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.header-left { display: flex; align-items: center; gap: 10px; }
+.logo {
+  width: 32px; height: 32px;
+  background: var(--accent);
+  border-radius: 8px;
+  display: grid; place-items: center;
+  font-size: 17px;
+}
+.header h1 { font-size: 17px; font-weight: 600; }
+.header-meta { font-size: 12px; color: var(--dim); }
+
+/* ── Tabs ────────────────────────────────────── */
+.tabs {
+  display: flex;
+  gap: 2px;
+  padding: 14px 24px 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.tab {
+  padding: 9px 20px;
+  border-radius: 8px 8px 0 0;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dim);
+  border: 1px solid transparent;
+  border-bottom: none;
+  background: transparent;
+  transition: color 0.12s, background 0.12s;
+}
+.tab:hover { color: var(--text); background: var(--surface2); }
+.tab.active {
+  background: var(--bg);
+  color: var(--text);
+  border-color: var(--border);
+  border-bottom-color: var(--bg);
+}
+
+/* ── Layout ──────────────────────────────────── */
+.content { padding: 24px; max-width: 1440px; margin: 0 auto; }
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ── Summary cards ───────────────────────────── */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.card-label {
+  font-size: 11px;
+  color: var(--dim);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin-bottom: 6px;
+}
+.card-value { font-size: 30px; font-weight: 700; line-height: 1; }
+.card-sub { font-size: 12px; color: var(--dim); margin-top: 4px; }
+
+/* ── Table ───────────────────────────────────── */
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  overflow-x: auto;
+}
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th {
+  background: var(--surface2);
+  padding: 11px 15px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--dim);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--surface2); }
+tbody td { padding: 11px 15px; vertical-align: top; }
+.content-cell { max-width: 340px; color: var(--dim); line-height: 1.5; }
+
+/* ── Badges ──────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+.b-github      { background:#21262d; color:#c9d1d9; }
+.b-discord     { background:#1e2a4a; color:#7289da; }
+.b-support     { background:#1a2e1a; color:#4ade80; }
+.b-twitter     { background:#1a2535; color:#60a5fa; }
+.b-auth        { background:#2d1a3a; color:#c084fc; }
+.b-api         { background:#1a2a3a; color:#60a5fa; }
+.b-docs        { background:#2a2a1a; color:#facc15; }
+.b-ui          { background:#2a1a1a; color:#f87171; }
+.b-performance { background:#1a2a2a; color:#34d399; }
+.b-billing     { background:#2a2218; color:#fb923c; }
+.b-other       { background:#222222; color:#9ca3af; }
+.b-low         { background:#1a2a1a; color:#4ade80; }
+.b-medium      { background:#2a2516; color:#fbbf24; }
+.b-high        { background:#2a1a1a; color:#f87171; }
+.b-open        { background:#1a2535; color:#60a5fa; }
+.b-in-progress { background:#2a2516; color:#fbbf24; }
+.b-resolved    { background:#1a2a1a; color:#4ade80; }
+
+/* ── Sentiment bar ───────────────────────────── */
+.sent-wrap { display: flex; align-items: center; gap: 7px; }
+.sent-track {
+  width: 72px; height: 5px;
+  background: var(--surface2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.sent-fill { height: 100%; border-radius: 3px; }
+.sent-num { font-size: 12px; font-weight: 600; min-width: 24px; }
+
+/* ── Charts ──────────────────────────────────── */
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.chart-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--dim);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin-bottom: 14px;
+}
+.bar-row { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; font-size: 13px; }
+.bar-row:last-child { margin-bottom: 0; }
+.bar-label { min-width: 88px; color: var(--dim); font-size: 12px; }
+.bar-track {
+  flex: 1; height: 18px;
+  background: var(--surface2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.bar-fill { height: 100%; border-radius: 4px; transition: width .5s ease; }
+.bar-count { min-width: 22px; text-align: right; font-weight: 600; font-size: 12px; }
+
+/* ── Status board ────────────────────────────── */
+.status-board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+@media (max-width: 860px) { .status-board { grid-template-columns: 1fr; } }
+.status-col {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.status-head {
+  padding: 13px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+.status-head.c-open        { border-top: 3px solid #3b82f6; }
+.status-head.c-in-progress { border-top: 3px solid #eab308; }
+.status-head.c-resolved    { border-top: 3px solid #22c55e; }
+.status-count {
+  background: var(--surface2);
+  border-radius: 20px;
+  padding: 1px 8px;
+  font-size: 11px;
+  color: var(--dim);
+}
+.issue-card {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.issue-card:last-child { border-bottom: none; }
+.issue-title { font-size: 13px; font-weight: 500; margin-bottom: 7px; line-height: 1.45; }
+.issue-meta { display: flex; gap: 5px; flex-wrap: wrap; }
+
+/* ── Submit form ─────────────────────────────── */
+.submit-form {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 22px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group label { font-size: 11px; color: var(--dim); font-weight: 500; text-transform: uppercase; letter-spacing: .05em; }
+select, textarea {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  padding: 7px 11px;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+}
+select:focus, textarea:focus { border-color: var(--accent); }
+textarea { resize: vertical; min-height: 70px; width: 400px; max-width: 100%; }
+.btn {
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: opacity .15s;
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) { opacity: .82; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-primary { background: var(--accent); color: #fff; }
+
+/* ── Misc ────────────────────────────────────── */
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 44px;
+  color: var(--dim);
+  gap: 10px;
+  font-size: 14px;
+}
+.spinner {
+  width: 18px; height: 18px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin .6s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.empty { text-align: center; padding: 28px; color: var(--dim); font-size: 13px; }
+.dim { color: var(--dim); }
+.toast {
+  position: fixed;
+  bottom: 22px; right: 22px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 18px;
+  font-size: 13px;
+  z-index: 999;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity .22s, transform .22s;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: none; }
+.toast.ok  { border-color: #22c55e; color: #4ade80; }
+.toast.err { border-color: #ef4444; color: #f87171; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <div class="logo">📊</div>
+    <h1>Feedback Dashboard</h1>
+  </div>
+  <span class="header-meta" id="meta">Loading…</span>
+</header>
+
+<nav class="tabs">
+  <div class="tab active" data-tab="detailed">Detailed</div>
+  <div class="tab"        data-tab="direct">Direct</div>
+  <div class="tab"        data-tab="users">For Users</div>
+</nav>
+
+<main class="content">
+
+  <!-- ── Tab 1 · Detailed ──────────────────────── -->
+  <section class="panel active" id="panel-detailed">
+    <div class="submit-form">
+      <div class="form-group">
+        <label>Source</label>
+        <select id="new-source">
+          <option value="github">GitHub</option>
+          <option value="discord">Discord</option>
+          <option value="support">Support</option>
+          <option value="twitter">Twitter</option>
+        </select>
+      </div>
+      <div class="form-group" style="flex:1">
+        <label>Feedback content</label>
+        <textarea id="new-content" placeholder="Paste or type feedback here…"></textarea>
+      </div>
+      <button class="btn btn-primary" id="submit-btn" onclick="submitFeedback()">Submit + Analyze</button>
+    </div>
+
+    <div class="table-wrap">
+      <div class="loading" id="tbl-loading"><div class="spinner"></div>Loading feedback…</div>
+      <table id="tbl" style="display:none">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Source</th>
+            <th>Content</th>
+            <th>Sentiment</th>
+            <th>Theme</th>
+            <th>Urgency</th>
+            <th>Status</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="tbl-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ── Tab 2 · Direct (Executives) ──────────── -->
+  <section class="panel" id="panel-direct">
+    <div id="exec-cards" class="cards"><div class="loading"><div class="spinner"></div></div></div>
+    <div id="exec-charts" class="chart-grid" style="display:none">
+      <div class="chart-card"><div class="chart-title">Issues by Theme</div><div id="ch-theme"></div></div>
+      <div class="chart-card"><div class="chart-title">Feedback by Source</div><div id="ch-source"></div></div>
+      <div class="chart-card"><div class="chart-title">Urgency Distribution</div><div id="ch-urgency"></div></div>
+      <div class="chart-card"><div class="chart-title">Avg Sentiment by Source</div><div id="ch-sent-src"></div></div>
+    </div>
+  </section>
+
+  <!-- ── Tab 3 · For Users ─────────────────────── -->
+  <section class="panel" id="panel-users">
+    <div id="status-board" class="status-board">
+      <div class="loading"><div class="spinner"></div></div>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ── State ──────────────────────────────────────── */
+let data = [];
+
+/* ── Tab routing ────────────────────────────────── */
+document.querySelectorAll('.tab').forEach(t =>
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.tab, .panel').forEach(el => el.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('panel-' + t.dataset.tab).classList.add('active');
+  })
+);
+
+/* ── Helpers ────────────────────────────────────── */
+const sentColor = s => s >= 70 ? '#22c55e' : s >= 40 ? '#eab308' : '#ef4444';
+const trunc = (s, n = 115) => s.length > n ? s.slice(0, n) + '…' : s;
+const fmtDate = d => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const badge = (cls, txt) => `<span class="badge b-${cls}">${txt}</span>`;
+const countBy = (arr, k) => arr.reduce((a, r) => { a[r[k]] = (a[r[k]] || 0) + 1; return a; }, {});
+
+function toast(msg, type = 'ok') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show ' + type;
+  setTimeout(() => el.className = 'toast', 3400);
+}
+
+/* ── Data fetch ─────────────────────────────────── */
+async function load() {
+  try {
+    const res = await fetch('/api/feedback');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    data = await res.json();
+    document.getElementById('meta').textContent =
+      `${data.length} responses · refreshed just now`;
+    renderDetailed();
+    renderDirect();
+    renderUsers();
+  } catch (e) {
+    document.getElementById('meta').textContent = 'Failed to load';
+    toast('Could not load feedback: ' + e.message, 'err');
+  }
+}
+
+/* ── Submit ─────────────────────────────────────── */
+async function submitFeedback() {
+  const source  = document.getElementById('new-source').value;
+  const content = document.getElementById('new-content').value.trim();
+  if (!content) { toast('Please enter feedback content', 'err'); return; }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.textContent = 'Analyzing…';
+  try {
+    const res = await fetch('/api/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ source, content }),
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    document.getElementById('new-content').value = '';
+    toast('Feedback submitted and analyzed!');
+    await load();
+  } catch (e) {
+    toast('Submit failed: ' + e.message, 'err');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Submit + Analyze';
+  }
+}
+
+/* ── Tab 1 · Detailed ───────────────────────────── */
+function renderDetailed() {
+  document.getElementById('tbl-loading').style.display = 'none';
+  const tbl = document.getElementById('tbl');
+  tbl.style.display = '';
+  document.getElementById('tbl-body').innerHTML = data.map(r => {
+    const sc = r.sentiment ?? 50;
+    const col = sentColor(sc);
+    return `<tr>
+      <td class="dim" style="font-size:12px">#${r.id}</td>
+      <td>${badge(r.source, r.source)}</td>
+      <td class="content-cell">${trunc(r.content)}</td>
+      <td>
+        <div class="sent-wrap">
+          <div class="sent-track">
+            <div class="sent-fill" style="width:${sc}%;background:${col}"></div>
+          </div>
+          <span class="sent-num" style="color:${col}">${Math.round(sc)}</span>
+        </div>
+      </td>
+      <td>${badge(r.theme, r.theme)}</td>
+      <td>${badge(r.urgency, r.urgency)}</td>
+      <td>${badge(r.status, r.status)}</td>
+      <td class="dim" style="font-size:12px;white-space:nowrap">${fmtDate(r.created_at)}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ── Tab 2 · Direct (Executive) ─────────────────── */
+function renderDirect() {
+  if (!data.length) return;
+
+  const total   = data.length;
+  const avgSent = data.reduce((a, r) => a + (r.sentiment ?? 50), 0) / total;
+  const sc      = Math.round(avgSent);
+  const col     = sentColor(sc);
+  const hiUrg   = data.filter(r => r.urgency === 'high').length;
+  const openCnt = data.filter(r => r.status === 'open').length;
+  const sentLbl = sc >= 70 ? 'Positive' : sc >= 40 ? 'Mixed' : 'Negative';
+
+  document.getElementById('exec-cards').innerHTML = `
+    <div class="card">
+      <div class="card-label">Total Feedback</div>
+      <div class="card-value">${total}</div>
+      <div class="card-sub">All sources combined</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Avg Sentiment</div>
+      <div class="card-value" style="color:${col}">${sc}</div>
+      <div class="card-sub">${sentLbl} overall</div>
+    </div>
+    <div class="card">
+      <div class="card-label">High Urgency</div>
+      <div class="card-value" style="color:#ef4444">${hiUrg}</div>
+      <div class="card-sub">${Math.round(hiUrg / total * 100)}% of total</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Open Issues</div>
+      <div class="card-value" style="color:#60a5fa">${openCnt}</div>
+      <div class="card-sub">Awaiting action</div>
+    </div>`;
+
+  document.getElementById('exec-charts').style.display = '';
+
+  const themeColors  = { auth:'#c084fc', api:'#60a5fa', docs:'#facc15', ui:'#f87171', performance:'#34d399', billing:'#fb923c', other:'#9ca3af' };
+  const sourceColors = { github:'#c9d1d9', discord:'#7289da', support:'#4ade80', twitter:'#60a5fa' };
+  const urgColors    = { high:'#ef4444', medium:'#eab308', low:'#22c55e' };
+
+  renderBarChart('ch-theme',   countBy(data, 'theme'),   themeColors);
+  renderBarChart('ch-source',  countBy(data, 'source'),  sourceColors);
+  renderBarChart('ch-urgency', countBy(data, 'urgency'), urgColors);
+
+  // Avg sentiment per source
+  const srcs = [...new Set(data.map(r => r.source))];
+  const sentBySrc = Object.fromEntries(
+    srcs.map(s => {
+      const rows = data.filter(r => r.source === s);
+      return [s, Math.round(rows.reduce((a, r) => a + (r.sentiment ?? 50), 0) / rows.length)];
+    })
+  );
+  renderSentChart('ch-sent-src', sentBySrc);
+}
+
+function renderBarChart(id, counts, colors) {
+  const max = Math.max(...Object.values(counts));
+  document.getElementById(id).innerHTML = Object.entries(counts)
+    .sort((a, b) => b[1] - a[1])
+    .map(([k, v]) => {
+      const col = colors[k] || '#6b7280';
+      return `<div class="bar-row">
+        <span class="bar-label">${k}</span>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${Math.round(v/max*100)}%;background:${col}"></div>
+        </div>
+        <span class="bar-count" style="color:${col}">${v}</span>
+      </div>`;
+    }).join('');
+}
+
+function renderSentChart(id, map) {
+  document.getElementById(id).innerHTML = Object.entries(map)
+    .sort((a, b) => b[1] - a[1])
+    .map(([k, v]) => {
+      const col = sentColor(v);
+      return `<div class="bar-row">
+        <span class="bar-label">${k}</span>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${v}%;background:${col}"></div>
+        </div>
+        <span class="bar-count" style="color:${col}">${v}</span>
+      </div>`;
+    }).join('');
+}
+
+/* ── Tab 3 · For Users ──────────────────────────── */
+function renderUsers() {
+  const cols = [
+    { key: 'open',        label: 'Open',        cls: 'c-open' },
+    { key: 'in-progress', label: 'In Progress',  cls: 'c-in-progress' },
+    { key: 'resolved',    label: 'Resolved',     cls: 'c-resolved' },
+  ];
+
+  document.getElementById('status-board').innerHTML = cols.map(({ key, label, cls }) => {
+    const rows = data.filter(r => r.status === key);
+    const cards = rows.length
+      ? rows.map(r => `
+          <div class="issue-card">
+            <div class="issue-title">${trunc(r.content, 100)}</div>
+            <div class="issue-meta">
+              ${badge(r.source, r.source)}
+              ${badge(r.theme, r.theme)}
+              ${badge(r.urgency, r.urgency)}
+            </div>
+          </div>`).join('')
+      : `<div class="empty">No items</div>`;
+
+    return `<div class="status-col">
+      <div class="status-head ${cls}">
+        <span>${label}</span>
+        <span class="status-count">${rows.length}</span>
+      </div>
+      ${cards}
+    </div>`;
+  }).join('');
+}
+
+/* ── Boot ────────────────────────────────────────── */
+load();
+</script>
+</body>
+</html>
